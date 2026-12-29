@@ -1,0 +1,11 @@
+<div class="signature">
+  <h3 class="font-semibold">{{ title }}</h3>
+  {% include "invoices/_field.html" with field=name %}
+  {{ image }}
+  <canvas width="600" height="240" aria-label="Vùng ký: {{ title }}" class="mt-2 w-full max-w-md cursor-crosshair touch-none rounded-lg border-2 border-dashed border-slate-300 bg-white"></canvas>
+  {% for error in image.errors %}<p class="mt-1 text-sm text-red-700">{{ error }}</p>{% endfor %}
+  <div class="mt-2 flex gap-2">
+    <button type="button" data-clear class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">Xóa chữ ký</button>
+    <button type="button" data-redo class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">Ký lại</button>
+  </div>
+</div>

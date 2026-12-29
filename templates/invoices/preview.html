@@ -1,0 +1,22 @@
+{% load static %}<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ invoice.code|default:"Xem trước hóa đơn" }} - PCZONE</title>
+  <link rel="icon" href="{% static 'catalog/brand/icon.png' %}">
+  <link rel="stylesheet" href="{% static 'invoices/document.css' %}">
+  <style>
+    body { margin: 0; padding: 16px; background: #e2e8f0; font-family: "Segoe UI", Arial, sans-serif; }
+    .bar { margin: 0 auto 16px; text-align: center; }
+    .bar button { padding: 10px 20px; border: 0; border-radius: 8px; background: #1d4ed8; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    .problem { max-width: 600px; margin: 40px auto; padding: 16px; border-radius: 8px; background: #fef2f2; color: #991b1b; }
+    @media print { body { padding: 0; background: #fff; } .bar { display: none; } }
+  </style>
+</head>
+<body>
+  {% if error %}<p class="problem" role="alert">Chưa xem trước được. {{ error }} Hãy đóng thẻ này và sửa lại.</p>
+  {% else %}<div class="bar"><button type="button" onclick="print()">In hóa đơn</button></div>
+  {% include "invoices/_document.html" %}{% endif %}
+</body>
+</html>

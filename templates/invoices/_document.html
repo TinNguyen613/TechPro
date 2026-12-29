@@ -1,0 +1,58 @@
+{% load static invoice_format %}
+<article class="invoice">
+  {% if not invoice.is_final %}<div class="watermark" aria-hidden="true"><span>{{ invoice.get_status_display|upper }}</span></div>{% endif %}
+  <header>
+    <img src="{% if business.logo_url %}{{ business.logo_url }}{% else %}{% static 'catalog/brand/logo.webp' %}{% endif %}" alt="PCZONE">
+    <div class="center">
+      <h2>HÓA ĐƠN GIÁ TRỊ GIA TĂNG</h2>
+      <div class="blue">(VAT INVOICE)</div>
+      {% with day=invoice.issued_at|default:invoice.created_at %}<div>{% if day %}Ngày {{ day|date:"d" }} tháng {{ day|date:"m" }} năm {{ day|date:"Y" }}{% else %}Ngày {% now "d" %} tháng {% now "m" %} năm {% now "Y" %}{% endif %}</div>{% endwith %}
+      {% if invoice.original_id %}<div class="red">{{ invoice.get_kind_display }} cho {{ invoice.original.code }}</div>{% endif %}
+    </div>
+    <div>
+      <div>Ký hiệu: <strong>{{ invoice.symbol|default:"Chưa cấp" }}</strong></div>
+      <div>Số: <strong class="red">{{ invoice.number|default:"Chưa cấp" }}</strong></div>
+      <div>Mã: <strong>{{ invoice.code|default:"Xem trước" }}</strong></div>
+    </div>
+  </header>
+  <dl class="seller">
+    <dt>Đơn vị bán hàng:</dt><dd>{{ invoice.seller_name }}</dd>
+    <dt>Mã số thuế:</dt><dd>{{ invoice.seller_tax_code }}</dd>
+    <dt>Địa chỉ:</dt><dd>{{ invoice.seller_address }}</dd>
+    <dt>Điện thoại:</dt><dd>{{ invoice.seller_phone }}</dd>
+    <dt>Email:</dt><dd>{{ invoice.seller_email }}</dd>
+    {% if invoice.seller_bank_account %}<dt>Tài khoản:</dt><dd>{{ invoice.seller_bank_account }}</dd>{% endif %}
+  </dl>
+  <dl>
+    <dt>Người mua hàng:</dt><dd>{{ invoice.buyer_name }}</dd>
+    <dt>Tên đơn vị:</dt><dd>{{ invoice.company_name }}</dd>
+    <dt>Mã số thuế:</dt><dd>{{ invoice.buyer_tax_code }}</dd>
+    <dt>Địa chỉ:</dt><dd>{{ invoice.buyer_address }}</dd>
+    <dt>Điện thoại:</dt><dd>{{ invoice.buyer_phone }}</dd>
+    <dt>Email:</dt><dd>{{ invoice.buyer_email }}</dd>
+    <dt>Hình thức thanh toán:</dt><dd>{{ invoice.get_payment_method_display }}</dd>
+  </dl>
+  <div class="items"><table>
+    <thead><tr><th>STT</th><th>Tên hàng hóa, dịch vụ</th><th>ĐVT</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th>Thuế suất</th><th>Tiền thuế</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr><td class="center">{{ forloop.counter }}</td><td>{{ item.description }}</td><td class="center">{{ item.unit }}</td><td class="num">{{ item.quantity|vnd }}</td><td class="num">{{ item.unit_price|vnd }}</td><td class="num">{{ item.amount|vnd }}</td><td class="num">{{ item.vat_rate|rate }}</td><td class="num">{{ item.vat|vnd }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="end">
+    <div class="totals">
+      <div><span>Cộng tiền hàng:</span><span>{{ invoice.goods_total|vnd }} đ</span></div>
+      <div><span>Chiết khấu:</span><span>{{ invoice.discount|vnd }} đ</span></div>
+      <div><span>Giá tính thuế:</span><span>{{ invoice.taxable_total|vnd }} đ</span></div>
+      <div><span>Tiền thuế GTGT:</span><span>{{ invoice.vat_total|vnd }} đ</span></div>
+      <div class="grand"><span>Tổng cộng tiền thanh toán:</span><span>{{ invoice.grand_total|vnd }} đ</span></div>
+      <p style="margin: 6px 0 0">Số tiền viết bằng chữ: <strong>{{ invoice.total_in_words }}</strong></p>
+    </div>
+    <div class="signatures">
+      <div><strong>Người mua hàng</strong><div>(Ký xác nhận nội bộ)</div>{% if signatures.buyer.image %}<img src="{{ signatures.buyer.image_url }}" alt="Chữ ký người mua">{% else %}<span class="blank"></span>{% endif %}<strong>{{ signatures.buyer.signer_name }}</strong></div>
+      <div><strong>Người bán hàng</strong><div>(Ký xác nhận nội bộ)</div>{% if signatures.seller.image %}<img src="{{ signatures.seller.image_url }}" alt="Chữ ký người bán">{% else %}<span class="blank"></span>{% endif %}<strong>{{ signatures.seller.signer_name }}</strong></div>
+    </div>
+    {% if not invoice.is_legal %}<p class="note">{{ notice }}</p>{% endif %}
+  </div>
+</article>

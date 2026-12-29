@@ -1,0 +1,97 @@
+{% extends "backoffice/base.html" %}
+{% load static invoice_format %}
+{% block title %}{% if invoice %}Sửa {{ invoice.code }}{% else %}Lập hóa đơn GTGT{% endif %}{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold text-navy">{% if invoice %}Sửa {{ invoice.get_kind_display|lower }} {{ invoice.code }}{% else %}Lập hóa đơn giá trị gia tăng{% endif %}</h1>
+  <a href="{% if invoice %}{% url 'invoices:detail' invoice.code %}{% else %}{% url 'invoices:list' %}{% endif %}" class="font-medium text-blue-700 hover:underline">Quay lại</a>
+</div>
+{% if invoice.original %}<p class="mt-2 text-slate-600">{{ invoice.get_kind_display }} cho <a class="font-medium text-blue-700 hover:underline" href="{% url 'invoices:detail' invoice.original.code %}">{{ invoice.original.code }}</a>. Lý do: {{ invoice.reason }}</p>{% endif %}
+{% if invoice.kind == "adjustment" %}<p class="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-blue-900">Chỉ nhập phần chênh lệch so với hóa đơn gốc. Giảm thì ghi số lượng âm.</p>{% endif %}
+
+{% if not invoice and not order %}
+<form class="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+  <label class="text-sm font-medium">Mã đơn hàng<input name="don-hang" required maxlength="30" class="mt-1 block rounded-lg border border-slate-300 px-3 py-2 font-normal"></label>
+  <button class="rounded-lg bg-navy px-4 py-2 font-semibold text-white hover:bg-blue-900">Điền từ đơn hàng</button>
+  <p class="py-2 text-sm text-slate-500">Hoặc nhập tay bên dưới.</p>
+</form>
+{% endif %}
+
+<form method="post" id="invoice-form" data-amounts-url="{% url 'invoices:amounts' %}" class="mt-5 space-y-5">
+  {% csrf_token %}
+  {% if order and not invoice %}<input type="hidden" name="order" value="{{ order.code }}">{% endif %}
+  {% if invoice %}<input type="hidden" name="kind" value="{{ invoice.kind }}">{% endif %}
+  {% if form.errors %}<div role="alert" class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-800">Chưa lưu được. {% for error in form.non_field_errors %}{{ error }} {% empty %}Hãy sửa các mục báo lỗi bên dưới.{% endfor %}</div>{% endif %}
+
+  <div class="grid gap-5 xl:grid-cols-[1fr_2fr]">
+    <section class="rounded-xl border border-slate-200 bg-white p-5">
+      <h2 class="font-bold text-navy">Đơn vị bán hàng</h2>
+      {% if business %}
+      <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-2 xl:grid-cols-1">
+        <div><dt class="text-slate-500">Tên đơn vị</dt><dd class="font-semibold">{{ business.name }}</dd></div>
+        <div><dt class="text-slate-500">Mã số thuế</dt><dd>{{ business.tax_code }}</dd></div>
+        <div><dt class="text-slate-500">Địa chỉ</dt><dd>{{ business.address }}</dd></div>
+        <div><dt class="text-slate-500">Điện thoại, email</dt><dd>{{ business.phone }}, {{ business.email }}</dd></div>
+        <div><dt class="text-slate-500">Người đại diện</dt><dd>{{ business.representative }}</dd></div>
+      </dl>
+      {% else %}<p class="mt-3 text-sm text-red-700">Chưa có thông tin đơn vị bán hàng nên chưa phát hành được.</p>{% endif %}
+      {% if perms.invoices.change_businessinformation %}<a href="{% url 'admin:invoices_businessinformation_changelist' %}" class="mt-3 inline-block text-sm font-medium text-blue-700 hover:underline">Cấu hình đơn vị bán hàng</a>{% endif %}
+    </section>
+    <section class="rounded-xl border border-slate-200 bg-white p-5">
+      <h2 class="font-bold text-navy">Người mua{% if order %} <span class="font-normal text-slate-500">(lấy từ đơn {{ order.code }})</span>{% endif %}</h2>
+      <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        {% include "invoices/_buyer_fields.html" %}
+        {% include "invoices/_field.html" with field=form.payment_method %}
+      </div>
+    </section>
+  </div>
+
+  <section class="rounded-xl border border-slate-200 bg-white p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-bold text-navy">Hàng hóa, dịch vụ</h2>
+      <label class="flex items-center gap-2 text-sm font-medium">{{ form.includes_vat }}Đơn giá và chiết khấu đã gồm VAT (như giá trên web)</label>
+    </div>
+    <datalist id="vat-rates"><option value="0"><option value="5"><option value="8"><option value="10"></datalist>
+    <div class="mt-3 overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left text-slate-600"><tr><th class="p-2">Tên hàng hóa, dịch vụ</th><th class="p-2">ĐVT</th><th class="p-2 text-right">Số lượng</th><th class="p-2 text-right">Đơn giá (đ)</th><th class="p-2 text-right">VAT (%)</th><th class="p-2 text-right">Tiền hàng</th><th class="p-2 text-right">Tiền thuế</th><th></th></tr></thead>
+        <tbody id="lines">
+          {% for row in rows %}{% include "backoffice/_invoice_row.html" with line=row.values errors=row.errors %}{% empty %}{% include "backoffice/_invoice_row.html" %}{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <template id="line-template">{% include "backoffice/_invoice_row.html" with line=None errors=None %}</template>
+    <div class="mt-3 flex flex-wrap items-end gap-3">
+      <label class="min-w-0 flex-1 text-sm font-medium">Sản phẩm của cửa hàng<select id="product" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-normal"><option value="">Chọn sản phẩm</option>{% for product in products %}<option value="{{ forloop.counter0 }}">{{ product.name }} - {{ product.sku }}</option>{% endfor %}</select></label>
+      <button type="button" id="add-product" class="rounded-lg border border-blue-700 px-4 py-2 font-semibold text-blue-700 hover:bg-blue-50">Thêm sản phẩm</button>
+      <button type="button" id="add-line" class="rounded-lg border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-100">Thêm dòng trống</button>
+    </div>
+    <div class="mt-5 grid gap-5 border-t border-slate-200 pt-4 sm:grid-cols-2">
+      {% include "invoices/_field.html" with field=form.input_discount wide="max-w-60" %}
+      <dl id="totals" class="space-y-1.5 text-right tabular-nums" aria-live="polite">
+        <div class="flex justify-between gap-4"><dt>Tổng tiền hàng</dt><dd data-total="goods_total"></dd></div>
+        <div class="flex justify-between gap-4"><dt>Chiết khấu</dt><dd data-total="discount"></dd></div>
+        <div class="flex justify-between gap-4"><dt>Giá tính thuế</dt><dd data-total="taxable_total"></dd></div>
+        <div class="flex justify-between gap-4"><dt>Tiền thuế VAT</dt><dd data-total="vat_total"></dd></div>
+        <div class="flex justify-between gap-4 text-lg font-bold text-navy"><dt>Tổng thanh toán</dt><dd data-total="grand_total"></dd></div>
+        <p id="amounts-error" class="text-sm text-red-700"></p>
+      </dl>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-slate-200 bg-white p-5">
+    <h2 class="font-bold text-navy">Chữ ký xác nhận nội bộ</h2>
+    <p class="mt-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">Chữ ký vẽ ở đây chỉ để xác nhận nội bộ. Đây không phải chữ ký số và không thay thế chữ ký số theo quy định.</p>
+    <div class="mt-4 grid gap-6 md:grid-cols-2">
+      {% include "invoices/_signature_pad.html" with title="Người mua hàng" name=form.buyer_signer image=form.buyer_image %}
+      {% include "invoices/_signature_pad.html" with title="Người bán hàng" name=form.seller_signer image=form.seller_image %}
+    </div>
+  </section>
+
+  <div class="sticky bottom-0 -mx-4 flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-white/95 px-4 py-3 sm:-mx-6 sm:px-6">
+    <button formaction="{% url 'invoices:preview' %}" formtarget="_blank" class="rounded-lg border border-blue-700 px-5 py-2.5 font-semibold text-blue-700 hover:bg-blue-50">Xem trước hóa đơn</button>
+    <button data-save class="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800">Lưu bản nháp</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}{{ products|json_script:"products" }}<script src="{% static 'invoices/form.js' %}"></script>{% endblock %}

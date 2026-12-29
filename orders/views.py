@@ -70,7 +70,7 @@ def checkout(request):
 
 @never_cache
 def order_detail(request, code):
-    order = _get_own_order(request, code)
+    order = get_own_order(request, code)
     return render(
         request,
         "orders/order_detail.html",
@@ -85,7 +85,7 @@ def order_detail(request, code):
 
 @never_cache
 def invoice(request, code):
-    order = _get_own_order(request, code)
+    order = get_own_order(request, code)
     if order.status == Order.Status.CANCELLED:
         return redirect("orders:detail", order.code)
     return render(request, "orders/invoice.html", {"order": order})
@@ -110,7 +110,7 @@ def track(request):
 @require_http_methods(["GET", "POST"])
 def vnpay(request, code):
     """Stand-in for the VNPay gateway: the visitor picks the outcome."""
-    order = _get_own_order(request, code)
+    order = get_own_order(request, code)
     if request.method == "POST":
         form = VnpayResultForm(request.POST)
         if form.is_valid():
@@ -131,7 +131,7 @@ def _remember_order(request, order):
         request.session[ORDERS_KEY] = [*codes, order.code]
 
 
-def _get_own_order(request, code):
+def get_own_order(request, code):
     order = selectors.get_order(code)
     if order is not None:
         is_owner = request.user.is_authenticated and order.user_id == request.user.pk

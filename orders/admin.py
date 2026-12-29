@@ -1,5 +1,11 @@
 from django import forms
 from django.contrib import admin, messages
+from django.db.models import Prefetch
+from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.http import urlencode
+
+from invoices.models import Invoice
 
 from . import services
 from .models import DiscountCode, Order, OrderItem, OrderStatusEvent
@@ -52,8 +58,8 @@ class OrderAdminForm(forms.ModelForm):
 class OrderAdmin(admin.ModelAdmin):
     form = OrderAdminForm
     list_display = [
-        "code", "full_name", "phone", "status", "payment_method", "payment_status", "total",
-        "created_at",
+        "code", "vat_invoice", "full_name", "phone", "status", "payment_method", "payment_status",
+        "total", "created_at",
     ]
     list_filter = ["status", "payment_method", "payment_status", "created_at"]
     search_fields = ["code", "full_name__unaccent", "phone", "email"]
@@ -64,6 +70,24 @@ class OrderAdmin(admin.ModelAdmin):
     fields = ["code", "status", *readonly_fields[1:]]
     inlines = [OrderItemInline, OrderStatusEventInline]
     actions = ["confirm_bank_transfer"]
+
+    def get_queryset(self, request):
+        current = Invoice.objects.filter(kind=Invoice.Kind.ORIGINAL).exclude(
+            status=Invoice.Status.CANCELLED
+        )
+        return super().get_queryset(request).prefetch_related(
+            Prefetch("invoices", current, to_attr="current_invoices")
+        )
+
+    @admin.display(description="hóa đơn GTGT")
+    def vat_invoice(self, order):
+        for invoice in order.current_invoices:
+            url = reverse("invoices:detail", args=[invoice.code])
+            return format_html('<a href="{}">{}</a>', url, invoice.get_status_display())
+        if order.status == Order.Status.CANCELLED:
+            return "-"
+        url = f"{reverse('invoices:create')}?{urlencode({'don-hang': order.code})}"
+        return format_html('<a href="{}">+ Xuất hóa đơn</a>', url)
 
     def has_add_permission(self, request):
         return False

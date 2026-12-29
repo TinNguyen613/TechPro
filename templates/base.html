@@ -5,14 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}PCZONE - Linh kiện, phụ kiện và thiết bị in{% endblock %}</title>
   <link rel="icon" href="{% static 'catalog/brand/icon.png' %}">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
-  <style type="text/tailwindcss">
-    @theme {
-      --color-navy: #03226b;
-      --color-sun: #ffcf0d;
-      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-    }
-  </style>
+  {% include "_theme.html" %}
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-800 print:bg-white">
   <header class="bg-white shadow-sm print:hidden">

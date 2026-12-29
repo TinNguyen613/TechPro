@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     "inventory",
     "accounts",
     "reviews",
+    "pricing",
+    "invoices",
 ]
 
 MIDDLEWARE = [
@@ -98,6 +100,14 @@ USE_THOUSAND_SEPARATOR = True
 FORMAT_MODULE_PATH = "techpro.formats"
 
 STATIC_URL = "static/"
+
+# An invoice of 200 lines sends about 1,200 fields.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 5000
+
+# Class that issues invoices; see invoices/providers.py for connecting a real service.
+INVOICE_PROVIDER = os.environ.get("INVOICE_PROVIDER", "invoices.providers.InternalProvider")
+# Extra (regular, bold) font files to try first for invoice PDFs.
+INVOICE_FONTS = []
 
 # Photos come from Cloudinary once the cloud name is set; the key and secret are
 # only needed by `manage.py upload_images`.

@@ -1,0 +1,46 @@
+{% extends "backoffice/base.html" %}
+{% load static invoice_format %}
+{% block title %}Bảng giá vốn{% endblock %}
+{% block content %}
+{% with outline="rounded-lg border border-blue-700 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50" input="mt-1 block rounded-lg border border-slate-300 px-3 py-2 font-normal" %}
+<h1 class="text-2xl font-bold text-navy">Giá vốn và tỷ lệ tăng giá</h1>
+<p class="mt-1 text-slate-600">Dữ liệu nội bộ. Mặc định: dưới {{ configuration.low_limit|vnd }}đ tăng {{ configuration.low_markup|rate }}, đến {{ configuration.high_limit|vnd }}đ tăng {{ configuration.middle_markup|rate }}, trên mức đó tăng {{ configuration.high_markup|rate }}. Giá bán ở đây chưa gồm VAT.</p>
+
+<div class="mt-5 grid gap-4 xl:grid-cols-2">
+  <section class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+    <label class="min-w-0 flex-1 text-sm font-medium">Sản phẩm chưa có trong bảng<select id="product" class="{{ input }} w-full"></select></label>
+    <button type="button" id="add" class="{{ outline }}">Thêm sản phẩm</button>
+  </section>
+  <section class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+    <label class="text-sm font-medium">Tỷ lệ<select id="bulk-markup" class="{{ input }}"><option value="20">20%</option><option value="22">22%</option><option value="25">25%</option><option value="">Theo mặc định</option><option value="custom">Tự nhập</option></select></label>
+    <label id="bulk-custom" class="text-sm font-medium" hidden>Tỷ lệ khác (%)<input inputmode="decimal" class="{{ input }} w-24"></label>
+    <label class="text-sm font-medium">Áp dụng cho<select id="bulk-scope" class="{{ input }}"><option value="selected">Các dòng đã chọn</option><option value="all">Tất cả</option>{% for category in categories %}<option value="category:{{ category }}">Danh mục {{ category }}</option>{% endfor %}</select></label>
+    <button type="button" id="bulk-apply" class="{{ outline }}">Áp dụng tỷ lệ hàng loạt</button>
+  </section>
+</div>
+<p id="notice" role="status" class="mt-3 min-h-6 text-sm font-medium text-blue-800"></p>
+
+<form method="post" id="price-form" data-invoice-url="{% url 'invoices:create' %}" data-low-limit="{{ configuration.low_limit|plain }}" data-high-limit="{{ configuration.high_limit|plain }}" data-low="{{ configuration.low_markup|plain }}" data-middle="{{ configuration.middle_markup|plain }}" data-high="{{ configuration.high_markup|plain }}">
+  {% csrf_token %}
+  <datalist id="markups"><option value="20"><option value="22"><option value="25"></datalist>
+  <datalist id="vat-rates"><option value="0"><option value="5"><option value="8"><option value="10"></datalist>
+  <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-100 text-left text-slate-600"><tr><th class="p-2"><input type="checkbox" id="select-all" aria-label="Chọn tất cả" class="size-4"></th><th class="p-2">Sản phẩm</th><th class="p-2 text-right">Giá vốn (đ)</th><th class="p-2 text-right">Tăng giá (%)</th><th class="p-2 text-right">Giá bán</th><th class="p-2 text-right">Số lượng</th><th class="p-2 text-right">Thành tiền</th><th class="p-2 text-right">VAT (%)</th><th></th></tr></thead>
+      <tbody id="rows">{% for row in rows %}{% include "backoffice/_price_row.html" %}{% endfor %}</tbody>
+      <tfoot><tr class="border-t-2 border-slate-300 font-bold text-navy"><td colspan="6" class="p-3 text-right">Tổng thành tiền (chưa VAT)</td><td id="grand" class="p-3 text-right whitespace-nowrap tabular-nums"></td><td colspan="2"></td></tr></tfoot>
+    </table>
+  </div>
+  <template id="row-template">{% include "backoffice/_price_row.html" with row=None %}</template>
+  <div class="sticky bottom-0 -mx-4 mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 bg-white/95 px-4 py-3 sm:-mx-6 sm:px-6">
+    <span id="dirty" class="mr-auto text-sm font-semibold text-amber-800" hidden>Có thay đổi chưa lưu</span>
+    <a href="{% url 'pricing:table' %}" class="px-2 py-2 text-sm font-medium text-slate-600 hover:underline">Bỏ thay đổi</a>
+    <button type="button" id="recalculate" class="{{ outline }}">Tính lại giá</button>
+    <button type="button" id="invoice" class="{{ outline }}">Lập hóa đơn từ dòng đã chọn</button>
+    {% if perms.catalog.change_productvariant %}<button name="publish" value="1" class="{{ outline }}">Lưu và áp giá lên web</button>{% endif %}
+    <button class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Lưu bảng giá</button>
+  </div>
+</form>
+{% endwith %}
+{% endblock %}
+{% block scripts %}{{ products|json_script:"products" }}<script src="{% static 'pricing/table.js' %}"></script>{% endblock %}

@@ -38,9 +38,14 @@ Dùng khi có 10 - 12 phút. Làm sau kịch bản chính, theo thứ tự.
 | **1 phút** Tài khoản | Cửa sổ khách: **Đăng nhập** bằng khach@example.com / khach12345. Trang **Đơn hàng của tôi** có 3 đơn mẫu. | "Khách có tài khoản xem lại được lịch sử. Giỏ hàng đang có vẫn giữ nguyên sau khi đăng nhập." |
 | **1 phút** Đánh giá | Mở **Logitech G413**, kéo xuống **Viết đánh giá**, chọn 5 sao, gửi. Mở **Keychron K2**: không có form đánh giá. | "Chỉ khách đã nhận hàng mới được đánh giá. Máy chủ kiểm tra lại, không chỉ ẩn form." |
 | **1,5 phút** Chuyển khoản | Thêm một sản phẩm, **Thanh toán**: thông tin đã điền sẵn, có ngày dự kiến giao. Chọn **Chuyển khoản**, đặt hàng. Cửa sổ admin: **Đơn hàng**, tích đơn đó, chọn thao tác **Xác nhận đã nhận tiền chuyển khoản**, bấm **Đi đến**. Tải lại trang của khách. | "Đơn chưa nhận tiền thì admin không xác nhận được, chỉ hủy được." |
-| **0,5 phút** Hóa đơn | Bấm **Xem và in hóa đơn**, rồi **In hóa đơn**. | "Giá trên hóa đơn là giá lúc mua, đổi giá sau này không ảnh hưởng." |
+| **0,5 phút** Hóa đơn | Bấm **Xem và in phiếu bán hàng**, rồi **In hóa đơn**. | "Giá trên phiếu là giá lúc mua, đổi giá sau này không ảnh hưởng." |
+| **1 phút** Giá vốn | Cửa sổ admin: **Bảng giá vốn**. Sửa giá vốn một dòng thành `2.000.000`: giá bán ra 2.440.000. Chọn 25%, **Tất cả**, **Áp dụng tỷ lệ hàng loạt**. Bấm **Bỏ thay đổi**. | "Tỷ lệ tăng theo mức giá vốn, sửa được từng dòng hoặc cả danh mục. Khách không thấy trang này." |
+| **2 phút** Hóa đơn GTGT | **Đơn hàng**, bấm **+ Xuất hóa đơn** ở một đơn. Nhập tên người ký, ký bằng chuột, **Lưu bản nháp**, **Xác nhận phát hành**, **Xuất PDF**. | "Thuế được tách từ giá đã gồm VAT nên tổng khớp đơn hàng. Đã phát hành thì không sửa được, chỉ điều chỉnh hoặc thay thế." |
 
 ## Câu hỏi thường gặp
+
+**Hóa đơn GTGT này có giá trị pháp lý không?**
+Chưa. Đây là chứng từ nội bộ. Muốn hợp pháp phải đăng ký với cơ quan thuế, ký bằng chữ ký số và phát hành qua nhà cung cấp hóa đơn điện tử. Hệ thống đã có sẵn chỗ nối (`invoices/providers.py`).
 
 **Vì sao tách Product và ProductVariant?**
 Một sản phẩm có nhiều phiên bản khác nhau về giá, tồn kho và thông số, ví dụ RAM 8GB, 16GB, 32GB. Product giữ phần chung (tên, hãng, mô tả), ProductVariant là đơn vị thật sự được bán. Gộp chung thì phải lặp lại tên và mô tả cho từng phiên bản, và sửa một chỗ dễ quên chỗ khác.

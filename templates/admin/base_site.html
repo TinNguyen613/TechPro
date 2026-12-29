@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{# The management pages live outside Django admin, so link to them from its header. #}
+{% block nav-global %}{{ block.super }}
+{% if user.is_staff %}
+<div style="display: flex; flex-wrap: wrap; gap: 18px; margin-left: auto; padding: 0 24px; font-weight: 600;">
+  {% if perms.invoices.view_invoice %}<a href="{% url 'invoices:list' %}">Hóa đơn GTGT</a>{% endif %}
+  {% if perms.pricing.change_variantcost %}<a href="{% url 'pricing:table' %}">Bảng giá vốn</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

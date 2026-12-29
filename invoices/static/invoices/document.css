@@ -1,0 +1,37 @@
+/* The invoice itself: same look on screen, on paper and in the PDF. */
+.invoice { --navy: #03226b; --line: #94a3b8; position: relative; box-sizing: border-box; width: 100%; max-width: 210mm; margin: 0 auto; padding: 10mm; border: 2px solid var(--navy); outline: 1px solid var(--navy); outline-offset: -6px; background: #fff; color: #0f172a; font: 13px/1.45 "Segoe UI", Arial, sans-serif; overflow-wrap: anywhere; }
+.invoice header { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 12px; align-items: center; padding-bottom: 10px; border-bottom: 2px solid var(--navy); }
+.invoice header img { max-width: 100%; max-height: 70px; }
+.invoice h2 { margin: 0; color: var(--navy); font-size: 20px; font-weight: 700; text-align: center; }
+.invoice .center { text-align: center; }
+.invoice .blue { color: #1d4ed8; }
+.invoice .red { color: #c81e1e; }
+.invoice dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 0; padding: 10px; }
+.invoice dt { color: #475569; }
+.invoice dd { margin: 0; font-weight: 600; }
+.invoice .seller { background: #eff6ff; border-bottom: 1px solid var(--line); }
+.invoice table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+.invoice thead { display: table-header-group; }
+.invoice th { overflow-wrap: normal; background: var(--navy); color: #fff; font-size: 12px; }
+.invoice th, .invoice td { border: 1px solid var(--line); padding: 5px 6px; }
+.invoice tr { break-inside: avoid; }
+.invoice .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.invoice .end { break-inside: avoid; }
+.invoice .totals { border: 1px solid var(--line); border-top: 0; padding: 8px 10px; }
+.invoice .totals div { display: flex; justify-content: flex-end; gap: 16px; padding: 2px 0; }
+.invoice .totals div span:last-child { min-width: 38mm; text-align: right; font-weight: 600; }
+.invoice .totals .grand { color: var(--navy); font-size: 16px; font-weight: 700; }
+.invoice .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px; text-align: center; }
+.invoice .signatures img, .invoice .signatures .blank { display: block; height: 80px; max-width: 100%; margin: 4px auto; object-fit: contain; }
+.invoice .note { margin: 16px 0 0; color: #475569; font-size: 11px; text-align: center; }
+.invoice .watermark { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; color: var(--navy); font-size: 64px; font-weight: 800; opacity: .07; }
+.invoice .watermark span { rotate: -45deg; white-space: nowrap; }
+@media screen and (max-width: 640px) {
+  .invoice { padding: 4mm; font-size: 12px; }
+  .invoice .items { overflow-x: auto; }
+  .invoice .items table { min-width: 620px; }
+}
+@page { size: A4; margin: 10mm; }
+@media print {
+  .invoice { max-width: none; padding: 5mm; border: 0; outline: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

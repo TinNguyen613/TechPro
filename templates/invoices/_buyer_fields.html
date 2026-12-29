@@ -1,0 +1,12 @@
+<fieldset class="sm:col-span-2">
+  <legend class="text-sm font-medium">{{ form.customer_type.label }}</legend>
+  <div class="mt-1 flex flex-wrap gap-5">
+    {% for radio in form.customer_type %}<label class="flex items-center gap-2">{{ radio.tag }}{{ radio.choice_label }}</label>{% endfor %}
+  </div>
+</fieldset>
+{% include "invoices/_field.html" with field=form.buyer_name %}
+{% include "invoices/_field.html" with field=form.company_name %}
+{% include "invoices/_field.html" with field=form.buyer_tax_code %}
+{% include "invoices/_field.html" with field=form.buyer_phone %}
+{% include "invoices/_field.html" with field=form.buyer_address wide="sm:col-span-2" %}
+{% include "invoices/_field.html" with field=form.buyer_email %}

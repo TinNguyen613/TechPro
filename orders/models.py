@@ -157,6 +157,13 @@ class OrderItem(models.Model):
     unit_price = models.BigIntegerField("đơn giá (đ)")
     quantity = models.IntegerField("số lượng")
     line_total = models.BigIntegerField("thành tiền (đ)")
+    # Internal, from the price table at the time of sale. Never shown to customers.
+    cost_price = models.DecimalField(
+        "giá vốn (đ)", max_digits=15, decimal_places=0, null=True, blank=True, editable=False
+    )
+    markup_percent = models.DecimalField(
+        "tỷ lệ tăng (%)", max_digits=5, decimal_places=2, null=True, blank=True, editable=False
+    )
 
     class Meta:
         verbose_name = "dòng đơn hàng"

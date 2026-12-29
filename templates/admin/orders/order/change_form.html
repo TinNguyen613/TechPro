@@ -1,0 +1,5 @@
+{% extends "admin/change_form.html" %}
+{% block object-tools-items %}
+{% if perms.invoices.add_invoice and original.status != "cancelled" %}<li><a href="{% url 'invoices:create' %}?don-hang={{ original.code|urlencode }}">+ XUẤT HÓA ĐƠN GIÁ TRỊ GIA TĂNG</a></li>{% endif %}
+{{ block.super }}
+{% endblock %}

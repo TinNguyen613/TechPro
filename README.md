@@ -48,6 +48,7 @@ python manage.py runserver
 
 - Trang bán hàng: http://127.0.0.1:8000/
 - Trang quản trị: http://127.0.0.1:8000/admin/ (admin / admin123, chỉ dùng cho demo)
+- Hóa đơn GTGT: http://127.0.0.1:8000/quan-ly/hoa-don/ và bảng giá vốn: http://127.0.0.1:8000/quan-ly/bang-gia/ (cũng có trên đầu trang quản trị)
 - Khách hàng mẫu: khach@example.com / khach12345, có sẵn 3 đơn. Muốn dùng khách và admin cùng lúc thì mở ở hai trình duyệt (hoặc một cửa sổ thường, một cửa sổ ẩn danh), vì mỗi trình duyệt chỉ giữ một phiên đăng nhập.
 
 ## Kiểm tra
@@ -62,7 +63,7 @@ python manage.py test
 
 ## Đưa dữ liệu về ban đầu
 
-`python manage.py seed_demo` đặt lại giá, tồn kho, mã giảm giá và mật khẩu admin, rồi thêm đơn mẫu cho 14 ngày gần nhất nếu còn thiếu; tài khoản khách mẫu và đánh giá mẫu cũng về ban đầu. Đơn hàng và phiếu nhập cũ được giữ nguyên.
+`python manage.py seed_demo` đặt lại giá bán, tồn kho, mã giảm giá và mật khẩu admin (giá vốn và thông tin đơn vị bán đã nhập thì giữ nguyên), rồi thêm đơn mẫu cho 14 ngày gần nhất nếu còn thiếu; tài khoản khách mẫu và đánh giá mẫu cũng về ban đầu. Đơn hàng và phiếu nhập cũ được giữ nguyên.
 
 Muốn xóa sạch cả đơn hàng, chạy lệnh dưới đây rồi làm lại phần "Chạy". Lệnh này xóa toàn bộ dữ liệu của bản demo.
 
@@ -90,6 +91,8 @@ docker compose down -v
 | `inventory` | Nhà cung cấp, phiếu nhập kho |
 | `accounts` | Đăng ký, đăng nhập, lịch sử đơn hàng |
 | `reviews` | Đánh giá sản phẩm |
+| `pricing` | Giá vốn, tỷ lệ tăng, bảng giá nội bộ |
+| `invoices` | Hóa đơn GTGT: lập, ký xác nhận, phát hành, PDF, XML, trang của khách |
 
 Dashboard là trang chủ admin: số liệu ở `orders/selectors.py`, tọa độ biểu đồ ở `orders/charts.py`, giao diện ở `templates/admin/dashboard.html`.
 
@@ -128,7 +131,7 @@ Trong mỗi app, `services.py` chứa mọi thao tác ghi, `selectors.py` chỉ 
 
 **Nhập kho**
 - Lưu phiếu nhập là cộng tồn ngay. Phiếu đã lưu chỉ xem được, không sửa và không xóa.
-- Giá nhập chỉ lưu trên phiếu, không làm đổi giá bán. Chưa tính lãi và giá vốn.
+- Giá nhập chỉ lưu trên phiếu, không tự đổi giá bán và không tự ghi vào bảng giá vốn.
 
 **Đơn hàng**
 - Đơn chỉ hủy được khi đang chờ xác nhận hoặc đã xác nhận; hủy thì hoàn kho.
@@ -138,6 +141,23 @@ Trong mỗi app, `services.py` chứa mọi thao tác ghi, `selectors.py` chỉ 
 - Đơn VNPay hoặc chuyển khoản chưa thanh toán thì admin chỉ hủy được, không xác nhận được. Thanh toán thất bại có thể thử lại.
 - Đơn COD tự chuyển sang "Đã thanh toán" khi giao xong. Hủy đơn đã trả trước không có bước hoàn tiền.
 - Trang đơn hàng chỉ mở được khi đăng nhập đúng tài khoản đã đặt, hoặc từ trình duyệt đã đặt đơn hoặc đã tra cứu đúng mã đơn kèm số điện thoại/email.
+
+**Giá vốn và tỷ lệ tăng**
+- Mặc định: dưới 1 triệu tăng 20%, từ 1 đến 5 triệu (kể cả hai mốc) tăng 22%, trên 5 triệu tăng 25%. Sửa mốc và tỷ lệ ở "Cấu hình tỷ lệ tăng giá". Ô tỷ lệ để trống thì dùng mặc định.
+- Giá bán = giá vốn x (1 + tỷ lệ/100), làm tròn đến đồng (nửa đồng làm tròn lên). Tiền dùng `DecimalField`, không dùng float. Giá này chưa gồm VAT.
+- Lưu bảng giá không đổi giá trên web. Nút "Lưu và áp giá lên web" mới đổi, cho các dòng đã chọn, và cộng thêm VAT; giá niêm yết được nâng theo nếu thấp hơn.
+- Mỗi dòng đơn hàng mới lưu lại giá vốn và tỷ lệ lúc mua. Đơn cũ không có số này nên hóa đơn dùng bảng giá lúc lập.
+- Giá vốn và thuế suất 10% trong dữ liệu demo là số giả, tính ngược từ giá bán. Phải kiểm tra thuế suất thật của từng mặt hàng.
+
+**Hóa đơn GTGT**
+- Đây là chứng từ nội bộ, chưa có giá trị pháp lý: chưa có ký hiệu, số, mã của cơ quan thuế. Chữ ký vẽ tay chỉ là xác nhận nội bộ, không phải chữ ký số.
+- Giá trên web được hiểu là đã gồm VAT. Khi lập từ đơn hàng, thuế được tách ra khỏi giá nên tổng hóa đơn bằng đúng tổng đơn. Vì phải làm tròn, tiền thuế một dòng có thể lệch 1đ so với giá tính thuế x thuế suất. Bỏ chọn "đã gồm VAT" thì thuế được cộng thêm.
+- Chiết khấu chia theo giá trị từng dòng, kể cả dòng phí vận chuyển, vì mỗi dòng có thể khác thuế suất.
+- Vòng đời: Bản nháp, Chờ phát hành, Đã phát hành. Chỉ sửa được bản nháp, chỉ hủy được khi chưa phát hành. Đã phát hành thì lập hóa đơn điều chỉnh (chỉ ghi phần chênh lệch, số lượng âm là giảm) hoặc thay thế; hóa đơn gốc chuyển sang Điều chỉnh hoặc Thay thế.
+- Mỗi đơn hàng có một hóa đơn gốc, trừ khi hóa đơn cũ đã hủy.
+- Quyền: nhóm "Nhân viên hóa đơn" (tạo sẵn khi migrate) lập và sửa bản nháp, xem hóa đơn. Muốn dùng thì tạo tài khoản, bật "nhân viên" và thêm vào nhóm. Phát hành, hủy, điều chỉnh, xem giá vốn cần quyền riêng, admin có sẵn. Khách chỉ xem hóa đơn đã phát hành của đơn mình.
+- PDF dùng phông Arial của Windows (hoặc DejaVu Sans trên Linux). Máy khác thì đặt `INVOICE_FONTS` trong `settings.py`.
+- Nối nhà cung cấp hóa đơn điện tử: viết một lớp có hàm `issue` theo `invoices/providers.py` rồi đặt `INVOICE_PROVIDER` trong `.env`. File XML tải về chưa ký, chỉ để tham khảo cấu trúc; tên thẻ phải đối chiếu phụ lục Quyết định 1233/QĐ-CT.
 
 **Lắp ráp PC**
 - Cần chọn đủ 7 linh kiện, mỗi loại một món. Còn lỗi tương thích hoặc hết hàng thì chưa thêm vào giỏ được.

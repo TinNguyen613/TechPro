@@ -1,0 +1,11 @@
+{% load invoice_format l10n %}<tr class="row border-t border-slate-200 align-top" data-category="{{ row.variant.product.category.name }}">
+  <td class="p-2 pt-4"><input type="checkbox" name="selected" value="{{ row.variant.pk|default:''|unlocalize }}" aria-label="Chọn {{ row.variant }}" class="size-4"></td>
+  <td class="p-2 pt-3"><input type="hidden" name="row_variant" value="{{ row.variant.pk|default:''|unlocalize }}"><span class="name block min-w-36 font-medium">{{ row.variant.product.name }}{% if row.variant %} ({{ row.variant.name }}){% endif %}</span><span class="block text-xs text-slate-500"><span class="sku">{{ row.variant.sku }}</span>, <span class="category">{{ row.variant.product.category.name }}</span></span>{% for error in row.errors %}<p class="mt-1 text-xs text-red-700">{{ error }}</p>{% endfor %}</td>
+  <td class="p-2"><input name="row_cost_price" value="{{ row.cost_price|as_input }}" inputmode="numeric" aria-label="Giá vốn" class="w-28 rounded border border-slate-300 px-2 py-1.5 text-right"></td>
+  <td class="p-2"><input name="row_markup_percent" value="{{ row.markup_percent|as_input }}" inputmode="decimal" list="markups" aria-label="Tỷ lệ tăng %" class="w-16 rounded border border-slate-300 px-2 py-1.5 text-right"></td>
+  <td class="price p-2 pt-3.5 text-right font-semibold whitespace-nowrap tabular-nums"></td>
+  <td class="p-2"><input name="row_quantity" value="{{ row.quantity|as_input|default:'1' }}" inputmode="numeric" aria-label="Số lượng" class="w-16 rounded border border-slate-300 px-2 py-1.5 text-right"></td>
+  <td class="amount p-2 pt-3.5 text-right font-semibold whitespace-nowrap tabular-nums"></td>
+  <td class="p-2"><input name="row_vat_rate" value="{{ row.vat_rate|as_input }}" inputmode="decimal" list="vat-rates" aria-label="Thuế suất VAT %" class="w-16 rounded border border-slate-300 px-2 py-1.5 text-right"></td>
+  <td class="p-2"><button type="button" class="remove rounded px-2 py-1.5 font-medium text-red-700 hover:bg-red-50">Xóa</button></td>
+</tr>

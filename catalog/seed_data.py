@@ -364,3 +364,13 @@ DISCOUNT_CODES = [
     {"code": "HETHAN", "kind": "percent", "value": 20, "max_discount": None,
      "min_subtotal": 0, "is_active": False},
 ]
+
+# Seller printed on demo invoices; made up on purpose. The real one is entered in the admin.
+BUSINESS = {
+    "name": "Cửa hàng PCZONE (dữ liệu demo)",
+    "tax_code": "0000000000",
+    "address": "Địa chỉ demo, Tuy Hòa",
+    "phone": "0900000000",
+    "email": "hoadon@example.com",
+    "representative": "Người đại diện demo",
+}

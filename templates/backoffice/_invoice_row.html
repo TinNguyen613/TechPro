@@ -1,0 +1,10 @@
+{% load invoice_format l10n %}<tr class="line border-t border-slate-200 align-top">
+  <td class="p-2"><input type="hidden" name="line_variant_id" value="{{ line.variant_id|default_if_none:''|unlocalize }}"><input name="line_description" value="{{ line.description }}" maxlength="255" aria-label="Tên hàng hóa, dịch vụ" class="w-full min-w-56 rounded border border-slate-300 px-2 py-1.5">{% for error in errors %}<p class="mt-1 text-xs text-red-700">{{ error }}</p>{% endfor %}</td>
+  <td class="p-2"><input name="line_unit" value="{{ line.unit|default:'Cái' }}" maxlength="20" aria-label="Đơn vị tính" class="w-16 rounded border border-slate-300 px-2 py-1.5"></td>
+  <td class="p-2"><input name="line_quantity" value="{{ line.quantity|as_input|default:'1' }}" inputmode="numeric" aria-label="Số lượng" class="w-16 rounded border border-slate-300 px-2 py-1.5 text-right"></td>
+  <td class="p-2"><input name="line_input_price" value="{{ line.input_price|as_input }}" inputmode="decimal" aria-label="Đơn giá" class="w-32 rounded border border-slate-300 px-2 py-1.5 text-right"></td>
+  <td class="p-2"><input name="line_vat_rate" value="{{ line.vat_rate|as_input }}" inputmode="decimal" list="vat-rates" aria-label="Thuế suất %" class="w-20 rounded border border-slate-300 px-2 py-1.5 text-right"></td>
+  <td class="p-2 pt-3.5 text-right whitespace-nowrap tabular-nums" data-out="amount"></td>
+  <td class="p-2 pt-3.5 text-right whitespace-nowrap tabular-nums" data-out="vat"></td>
+  <td class="p-2"><button type="button" class="remove rounded px-2 py-1.5 font-medium text-red-700 hover:bg-red-50">Xóa</button></td>
+</tr>

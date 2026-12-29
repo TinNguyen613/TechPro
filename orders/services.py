@@ -10,6 +10,7 @@ from cart.models import Cart
 from cart.selectors import quote, stock_problem
 from cart.services import empty_cart
 from catalog.services import lock_variants
+from pricing.selectors import cost_snapshot
 
 from .models import DiscountCode, Order, OrderItem, OrderStatusEvent
 from .pricing import calculate
@@ -215,6 +216,7 @@ def record_past_order(*, code, lines, events, paid, region, **customer):
 
 def _create_items(order, lines):
     """Copy names and prices as they are now; later catalogue edits must not matter."""
+    costs = cost_snapshot([variant.pk for variant, _ in lines])
     OrderItem.objects.bulk_create(
         OrderItem(
             order=order,
@@ -225,6 +227,7 @@ def _create_items(order, lines):
             unit_price=variant.sale_price,
             quantity=quantity,
             line_total=variant.sale_price * quantity,
+            **dict(zip(("cost_price", "markup_percent"), costs.get(variant.pk, ()))),
         )
         for variant, quantity in lines
     )

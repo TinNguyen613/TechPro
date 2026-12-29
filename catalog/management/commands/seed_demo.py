@@ -5,9 +5,11 @@ from django.db import transaction
 
 from accounts.services import upsert_demo_customer
 from catalog import seed_data, services
+from invoices.services import add_demo_business
 from inventory.services import upsert_supplier
 from orders.seed_history import seed_customer_orders, seed_history
 from orders.services import upsert_discount_code
+from pricing.seed_costs import seed_costs
 from reviews.seed_reviews import seed_reviews
 
 
@@ -40,6 +42,8 @@ class Command(BaseCommand):
             upsert_discount_code(**data)
         for name in seed_data.SUPPLIERS:
             upsert_supplier(name=name)
+        seed_costs()
+        add_demo_business(**seed_data.BUSINESS)
         customer = upsert_demo_customer(
             email="khach@example.com", full_name="Khách Demo", password="khach12345"
         )

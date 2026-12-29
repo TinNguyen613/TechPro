@@ -1,0 +1,59 @@
+{% extends "backoffice/base.html" %}
+{% load invoice_format %}
+{% block title %}Hóa đơn GTGT{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold text-navy">Hóa đơn GTGT</h1>
+  {% if perms.invoices.add_invoice %}<a href="{% url 'invoices:create' %}" class="rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800">+ XUẤT HÓA ĐƠN GIÁ TRỊ GIA TĂNG</a>{% endif %}
+</div>
+
+<nav class="mt-5 flex gap-2 overflow-x-auto pb-1" aria-label="Lọc theo trạng thái">
+  {% for value, label in statuses %}
+  <a href="?{{ kept }}&amp;status={{ value }}" {% if value == status %}aria-current="true"{% endif %} class="rounded-full border px-3 py-1.5 text-sm font-semibold whitespace-nowrap {% if value == status %}border-navy bg-navy text-white{% else %}border-slate-300 bg-white hover:bg-slate-100{% endif %}">{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<form class="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+  <input type="hidden" name="status" value="{{ status }}">
+  <label class="min-w-56 flex-1 text-sm font-medium">Tìm kiếm<input type="search" name="q" value="{{ form.q.value|default:'' }}" maxlength="100" placeholder="Mã hóa đơn, mã đơn, người mua, MST" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-normal"></label>
+  <label class="text-sm font-medium">Từ ngày<input type="date" name="first_day" value="{{ form.first_day.value|default:'' }}" class="mt-1 block rounded-lg border border-slate-300 px-3 py-2 font-normal"></label>
+  <label class="text-sm font-medium">Đến ngày<input type="date" name="last_day" value="{{ form.last_day.value|default:'' }}" class="mt-1 block rounded-lg border border-slate-300 px-3 py-2 font-normal"></label>
+  <label class="text-sm font-medium">Số dòng<select name="size" class="mt-1 block rounded-lg border border-slate-300 px-3 py-2 font-normal">{% for choice in page_sizes %}<option {% if choice == page_size %}selected{% endif %}>{{ choice }}</option>{% endfor %}</select></label>
+  <button class="rounded-lg bg-navy px-4 py-2 font-semibold text-white hover:bg-blue-900">Lọc</button>
+  <a href="{% url 'invoices:list' %}" class="px-2 py-2 font-medium text-blue-700 hover:underline">Bỏ lọc</a>
+</form>
+
+<div class="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-100 text-slate-600"><tr>
+      <th class="px-3 py-3">Mã hóa đơn</th><th class="px-3 py-3">Mã đơn hàng</th><th class="px-3 py-3">Người mua</th><th class="px-3 py-3">Mã số thuế</th><th class="px-3 py-3">Ngày tạo</th><th class="px-3 py-3 text-right">Tổng tiền</th><th class="px-3 py-3">Trạng thái</th><th class="px-3 py-3"><span class="sr-only">Thao tác</span></th>
+    </tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for invoice in page %}
+      <tr class="hover:bg-blue-50/50">
+        <td class="px-3 py-3 whitespace-nowrap"><a href="{% url 'invoices:detail' invoice.code %}" class="font-semibold text-blue-700 hover:underline">{{ invoice.code }}</a>{% if invoice.kind != "original" %}<span class="block text-xs text-slate-500">{{ invoice.get_kind_display }}</span>{% endif %}{% if invoice.requested_by_customer %}<span class="block text-xs text-slate-500">Khách yêu cầu</span>{% endif %}</td>
+        <td class="px-3 py-3 whitespace-nowrap">{{ invoice.order.code|default:"-" }}</td>
+        <td class="px-3 py-3">{{ invoice.buyer }}</td>
+        <td class="px-3 py-3 whitespace-nowrap">{{ invoice.buyer_tax_code|default:"-" }}</td>
+        <td class="px-3 py-3 whitespace-nowrap">{{ invoice.created_at|date:"d/m/Y" }}</td>
+        <td class="px-3 py-3 text-right font-semibold whitespace-nowrap tabular-nums">{{ invoice.grand_total|vnd }}đ</td>
+        <td class="px-3 py-3">{% include "backoffice/_status.html" with status=invoice.status label=invoice.get_status_display %}</td>
+        <td class="px-3 py-3 text-right whitespace-nowrap"><a href="{% url 'invoices:detail' invoice.code %}" class="font-medium text-blue-700 hover:underline">Xem</a> <a href="{% url 'invoices:pdf' invoice.code %}" class="ml-3 font-medium text-blue-700 hover:underline">PDF</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="px-4 py-10 text-center text-slate-500">Không có hóa đơn nào phù hợp.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+  <p>{{ page.paginator.count }} hóa đơn</p>
+  {% if page.has_other_pages %}
+  <nav class="flex items-center gap-4" aria-label="Phân trang">
+    {% if page.has_previous %}<a href="?{{ kept }}&amp;status={{ status }}&amp;page={{ page.previous_page_number }}" class="font-medium text-blue-700 hover:underline">Trang trước</a>{% endif %}
+    <span>Trang {{ page.number }}/{{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?{{ kept }}&amp;status={{ status }}&amp;page={{ page.next_page_number }}" class="font-medium text-blue-700 hover:underline">Trang sau</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

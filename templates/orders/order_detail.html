@@ -59,7 +59,8 @@
   </ul>
   {% include "orders/_amounts.html" with amounts=order code=order.discount_code %}
   <div class="flex flex-wrap items-center gap-5">
-    {% if order.status != "cancelled" %}<a href="{% url 'orders:invoice' order.code %}" class="rounded-lg border border-blue-700 px-5 py-2 font-semibold text-blue-700 hover:bg-blue-50">Xem và in hóa đơn</a>{% endif %}
+    {% if order.status != "cancelled" %}<a href="{% url 'orders:invoice' order.code %}" class="rounded-lg border border-blue-700 px-5 py-2 font-semibold text-blue-700 hover:bg-blue-50">Xem và in phiếu bán hàng</a>
+    <a href="{% url 'invoices:customer' order.code %}" class="rounded-lg border border-blue-700 px-5 py-2 font-semibold text-blue-700 hover:bg-blue-50">Hóa đơn GTGT (VAT)</a>{% endif %}
     <a href="{% url 'catalog:product_list' %}" class="font-medium text-blue-700 hover:underline">Tiếp tục mua sắm</a>
   </div>
 </section>
