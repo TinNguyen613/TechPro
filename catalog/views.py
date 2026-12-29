@@ -50,13 +50,17 @@ def product_list(request):
         query=query,
         sort=sort,
     )
+    page = Paginator(products, PAGE_SIZE).get_page(request.GET.get("page"))
     return render(
         request,
         "catalog/product_list.html",
         {
             "form": form,
             "errors": [message for messages in form.errors.values() for message in messages],
-            "page": Paginator(products, PAGE_SIZE).get_page(request.GET.get("page")),
+            "page": page,
+            "page_numbers": page.paginator.get_elided_page_range(
+                page.number, on_each_side=2, on_ends=1
+            ),
             "category": category,
             "query": query,
             "sort": sort,

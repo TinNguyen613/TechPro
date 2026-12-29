@@ -4,7 +4,7 @@ import re
 import unicodedata
 
 from django.db.models import Case, Count, Exists, F, OuterRef, Q, Subquery, Value, When
-from django.db.models.functions import Concat
+from django.db.models.functions import Collate, Concat
 
 from .models import Brand, Category, Product, ProductVariant
 
@@ -14,7 +14,8 @@ SORTS = {
     "price_asc": ("Giá thấp đến cao", ["sale_price", "pk"]),
     "price_desc": ("Giá cao đến thấp", ["-sale_price", "pk"]),
     "newest": ("Mới nhất", ["-created_at", "-pk"]),
-    "name": ("Tên A-Z", ["name", "pk"]),
+    # The database sorts by character code, which puts "Zalman" before "Áo".
+    "name": ("Tên A-Z", [Collate("name", "vi-x-icu"), "pk"]),
 }
 
 
@@ -44,17 +45,25 @@ def list_products(
     if price_max is not None:
         offers = offers.filter(sale_price__lte=price_max)
 
+    active_variants = (
+        ProductVariant.objects.filter(product=OuterRef("pk"), is_active=True)
+        .order_by()
+        .values("product")
+        .annotate(total=Count("pk"))
+        .values("total")
+    )
+    # Join each product to its one offer. Fetching every field of the offer with its
+    # own subquery made the database look for the same variant many times per product.
     products = (
-        Product.objects.filter(is_active=True)
+        Product.objects.filter(is_active=True, variants=Subquery(offers.values("pk")[:1]))
         .select_related("category", "brand")
         .annotate(
-            sku=Subquery(offers.values("sku")[:1]),
-            sale_price=Subquery(offers.values("sale_price")[:1]),
-            list_price=Subquery(offers.values("list_price")[:1]),
-            stock=Subquery(offers.values(left=F("on_hand") - F("reserved"))[:1]),
-            variant_count=Count("variants", filter=Q(variants__is_active=True)),
+            sku=F("variants__sku"),
+            sale_price=F("variants__sale_price"),
+            list_price=F("variants__list_price"),
+            stock=F("variants__on_hand") - F("variants__reserved"),
+            variant_count=Subquery(active_variants),
         )
-        .filter(sku__isnull=False)
         .annotate(
             discount_percent=(F("list_price") - F("sale_price")) * 100 / F("list_price"),
         )

@@ -1,0 +1,9 @@
+# Only for `python -m testing`; the website itself does not need these.
+-r requirements.txt
+pytest>=8,<10
+pytest-django>=4.9,<5
+factory_boy>=3.3,<4
+coverage>=7,<8
+locust>=2.32,<3
+psutil>=6
+waitress>=3,<4

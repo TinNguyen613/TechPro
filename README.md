@@ -61,6 +61,8 @@ python manage.py check
 python manage.py test
 ```
 
+Kiểm thử với số lượng lớn (tự sinh đến 10.000 sản phẩm hoặc hơn trong CSDL riêng) và kiểm thử tải: xem [testing/README.md](testing/README.md).
+
 ## Đưa dữ liệu về ban đầu
 
 `python manage.py seed_demo` đặt lại giá bán, tồn kho, mã giảm giá và mật khẩu admin (giá vốn và thông tin đơn vị bán đã nhập thì giữ nguyên), rồi thêm đơn mẫu cho 14 ngày gần nhất nếu còn thiếu; tài khoản khách mẫu và đánh giá mẫu cũng về ban đầu. Đơn hàng và phiếu nhập cũ được giữ nguyên.
@@ -93,6 +95,7 @@ docker compose down -v
 | `reviews` | Đánh giá sản phẩm |
 | `pricing` | Giá vốn, tỷ lệ tăng, bảng giá nội bộ |
 | `invoices` | Hóa đơn GTGT: lập, ký xác nhận, phát hành, PDF, XML, trang của khách |
+| `testing` | Kiểm thử dữ liệu lớn và kiểm thử tải, tách khỏi website |
 
 Dashboard là trang chủ admin: số liệu ở `orders/selectors.py`, tọa độ biểu đồ ở `orders/charts.py`, giao diện ở `templates/admin/dashboard.html`.
 
@@ -106,6 +109,7 @@ Trong mỗi app, `services.py` chứa mọi thao tác ghi, `selectors.py` chỉ 
 - Nối Cloudinary: điền các dòng `CLOUDINARY_...` trong `.env`, chạy `python manage.py upload_images`, rồi khởi động lại web. Thêm hoặc đổi ảnh thì chạy lại lệnh. Ảnh trong máy vẫn được giữ và tự thay thế khi mất mạng.
 - Logo, banner, ảnh danh mục và ảnh của 7 sản phẩm (Ryzen 5 5600, RTX 4090, NV2, 990 PRO, Q300L, NR200P, Dell UltraSharp) cắt từ hình thiết kế, chỉ gần giống sản phẩm thật.
 - Các ảnh còn lại lấy từ website của hãng và nhà bán lẻ, chỉ dùng cho demo và báo cáo; cần xin phép trước khi đưa web lên công khai.
+- "Tên A-Z" sắp theo bảng chữ cái tiếng Việt, dùng quy tắc `vi-x-icu` có sẵn trong PostgreSQL.
 - Thẻ sản phẩm hiện phiên bản rẻ nhất còn hàng trong khoảng giá đang lọc.
 - Sản phẩm, phiên bản, đơn hàng và mã giảm giá không xóa được trong admin; ngừng bán bằng cách bỏ chọn "đang bán".
 

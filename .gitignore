@@ -3,3 +3,6 @@
 __pycache__/
 *.pyc
 .claude/
+testing/reports/runs/
+testing/reports/index.html
+.coverage
