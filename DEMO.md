@@ -1,4 +1,4 @@
-# Kịch bản demo Techpro (7 phút)
+# Kịch bản demo PCZONE (7 phút)
 
 ## Chuẩn bị trước 10 phút
 
@@ -12,11 +12,11 @@
 
 | Thời gian | Thao tác | Lời nói gợi ý |
 |---|---|---|
-| **0:00 - 0:20** Giới thiệu | Cửa sổ khách, trang chủ | "Techpro bán linh kiện, phụ kiện máy tính và thiết bị in, có trang lắp ráp PC tự kiểm tra tương thích." |
+| **0:00 - 0:20** Giới thiệu | Cửa sổ khách, trang chủ | "PCZONE bán linh kiện, phụ kiện máy tính và thiết bị in, có trang lắp ráp PC tự kiểm tra tương thích." |
 | **0:20 - 1:00** Tìm không dấu | Gõ `may in`, bấm Tìm: ra 4 máy in. Gõ tiếp `ban phim`: ra 2 bàn phím. | "Gõ không dấu vẫn tìm đúng. 'may in' không lẫn sang 'máy tính' vì hệ thống khớp theo đầu từ." |
 | **1:00 - 1:30** Lọc | Ngay trên kết quả "ban phim": đổi sắp xếp sang **Giá thấp đến cao**, chọn hãng **Logitech**, bấm **Áp dụng**. Còn 1 sản phẩm. | "Tìm kiếm, danh mục, hãng, khoảng giá và sắp xếp kết hợp được với nhau." |
 | **1:30 - 2:10** Chi tiết | Mở **Logitech G413**, chọn phiên bản **Silver**. Giá đổi từ 1.990.000đ sang 2.090.000đ, tồn từ 18 sang 9. Lướt nhanh qua bảng so sánh thông số và phần đánh giá. | "Giá, tồn kho và thông số thuộc về từng phiên bản." |
-| **2:10 - 3:10** Giỏ và mã | Thêm vào giỏ. Sửa số lượng thành `50` để thấy báo "Chỉ còn 9". Nhập mã `techpro10`. | "Máy chủ kiểm tra tồn. Giảm 10% là 209.000đ, cộng 25.000đ phí vận chuyển, tổng 1.906.000đ." |
+| **2:10 - 3:10** Giỏ và mã | Thêm vào giỏ. Sửa số lượng thành `50` để thấy báo "Chỉ còn 9". Nhập mã `pczone10`. | "Máy chủ kiểm tra tồn. Giảm 10% là 209.000đ, cộng 25.000đ phí vận chuyển, tổng 1.906.000đ." |
 | **3:10 - 3:50** Đặt COD | **Tiến hành thanh toán**, điền thông tin, chọn COD, **Đặt hàng**. **Chép mã đơn.** | "Đặt hàng, trừ kho và lưu giá lúc mua nằm trong một giao dịch." |
 | **3:50 - 4:20** Tra cứu | **Tra cứu đơn hàng**, nhập mã đơn và số điện thoại. | "Khách không cần tài khoản, nhưng phải có cả mã đơn và số điện thoại hoặc email." |
 | **4:20 - 5:10** Admin | Cửa sổ admin, chỉ vào Dashboard ở trang Tổng quan. Vào **Đơn hàng**, mở đơn vừa đặt, đổi sang **Đã xác nhận**, Lưu lại. Về cửa sổ khách, tải lại trang: mốc mới đã có giờ. | "Admin chỉ thấy các trạng thái hợp lệ kế tiếp, không thể nhảy cóc." |

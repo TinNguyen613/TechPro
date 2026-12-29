@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Giỏ hàng - Techpro{% endblock %}
+{% block title %}Giỏ hàng - PCZONE{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-baseline justify-between gap-3">
   <h1 class="text-2xl font-bold text-navy">Giỏ hàng của bạn</h1>
@@ -17,7 +17,7 @@
     {% for line in summary.lines %}
     {% with item=line.item variant=line.item.variant product=line.item.variant.product %}
     <li class="flex flex-wrap items-center gap-3 p-4">
-      <div class="w-20 shrink-0 rounded-lg bg-gradient-to-br from-slate-50 to-blue-100 p-2 [&_img]:h-14 [&_svg]:h-14">{% include "catalog/_image.html" %}</div>
+      <div class="w-20 shrink-0 rounded-lg border border-slate-200 bg-white p-2 [&_img]:h-14 [&_svg]:h-14">{% include "catalog/_image.html" %}</div>
       <div class="min-w-0 flex-1 basis-40">
         <a href="{% url 'catalog:product_detail' product.slug %}?v={{ variant.sku|urlencode }}" class="font-semibold hover:text-blue-700">{{ product.name }}</a>
         <p class="text-sm text-slate-500">{{ variant.name }}</p>

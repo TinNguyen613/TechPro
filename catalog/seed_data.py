@@ -355,7 +355,7 @@ PRODUCTS = [
 SUPPLIERS = ["Canon Việt Nam", "Nhà phân phối linh kiện (demo)", "Nhà phân phối thiết bị in (demo)"]
 
 DISCOUNT_CODES = [
-    {"code": "TECHPRO10", "kind": "percent", "value": 10, "max_discount": 500000,
+    {"code": "PCZONE10", "kind": "percent", "value": 10, "max_discount": 500000,
      "min_subtotal": 500000, "is_active": True},
     {"code": "GIAM50K", "kind": "fixed", "value": 50000, "max_discount": None,
      "min_subtotal": 300000, "is_active": True},

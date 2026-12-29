@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Lắp ráp PC - Techpro{% endblock %}
+{% block title %}Lắp ráp PC - PCZONE{% endblock %}
 {% block content %}
 {% url 'pcbuild:builder' as builder_url %}
 <h1 class="text-2xl font-bold text-navy">Lắp ráp PC</h1>
-<p class="mt-1 text-slate-600">Chọn từng linh kiện, Techpro kiểm tra tương thích ngay sau mỗi lần đổi.</p>
+<p class="mt-1 text-slate-600">Chọn từng linh kiện, PCZONE kiểm tra tương thích ngay sau mỗi lần đổi.</p>
 <div class="mt-3 flex flex-wrap gap-2 text-sm">
   {% for label, query in samples %}<a href="{{ builder_url }}?{{ query }}" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 hover:border-blue-600 hover:text-blue-700">{{ label }}</a>{% endfor %}
   <a href="{{ builder_url }}" class="rounded-full border border-slate-300 bg-white px-4 py-1.5 hover:border-blue-600 hover:text-blue-700">Chọn lại từ đầu</a>

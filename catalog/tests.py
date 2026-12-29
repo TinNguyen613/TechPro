@@ -173,7 +173,10 @@ class ListProductsTests(SeededTestCase):
 
 class CatalogPageTests(SeededTestCase):
     def test_home(self):
-        self.assertContains(self.client.get(reverse("catalog:home")), "Ưu đãi nhiều nhất")
+        response = self.client.get(reverse("catalog:home"))
+        self.assertContains(response, "Sản phẩm nổi bật")
+        self.assertContains(response, "/static/catalog/categories/", count=12)
+        self.assertNotContains(response, "Techpro")
 
     def test_list_combines_filters(self):
         response = self.client.get(

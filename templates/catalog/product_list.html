@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{% if query %}Tìm “{{ query }}”{% else %}{{ category.name|default:"Tất cả sản phẩm" }}{% endif %} - Techpro{% endblock %}
+{% block title %}{% if query %}Tìm “{{ query }}”{% else %}{{ category.name|default:"Tất cả sản phẩm" }}{% endif %} - PCZONE{% endblock %}
 {% block content %}
 {% url 'catalog:product_list' as list_url %}
 <div class="grid gap-6 lg:grid-cols-[16rem_1fr]">

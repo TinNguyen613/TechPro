@@ -14,7 +14,8 @@ from .models import Product
 from .specs import spec_rows
 
 PAGE_SIZE = 12
-HOME_DEALS = 8
+HOME_DEALS = 4
+BUILDER_POINTS = ["Kiểm tra tương thích", "Báo rõ lý do lỗi", "Thêm cả bộ vào giỏ"]
 
 # (label, price_min, price_max)
 PRICE_RANGES = [
@@ -26,7 +27,11 @@ PRICE_RANGES = [
 
 
 def home(request):
-    return render(request, "catalog/home.html", {"deals": selectors.list_products()[:HOME_DEALS]})
+    return render(
+        request,
+        "catalog/home.html",
+        {"deals": selectors.list_products()[:HOME_DEALS], "builder_points": BUILDER_POINTS},
+    )
 
 
 def product_list(request):

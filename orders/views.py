@@ -23,7 +23,7 @@ ORDERS_KEY = "order_codes"
 BANK_ACCOUNT = {
     "bank": "Ngân hàng giả lập (demo)",
     "number": "0000 0000 0000",
-    "holder": "TECHPRO DEMO",
+    "holder": "PCZONE DEMO",
 }
 
 

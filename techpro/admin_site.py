@@ -2,8 +2,8 @@ from django.contrib import admin
 
 
 class TechproAdminSite(admin.AdminSite):
-    site_header = "Quản trị Techpro"
-    site_title = "Techpro"
+    site_header = "Quản trị PCZONE"
+    site_title = "PCZONE"
     index_title = "Tổng quan"
     index_template = "admin/dashboard.html"
 

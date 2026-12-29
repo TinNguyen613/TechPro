@@ -8,6 +8,15 @@ STATIC_DIR = Path(__file__).parent / "static"
 IMAGE_EXTENSIONS = ("webp", "jpg", "png")
 
 
+def find_photo(folder, slug):
+    """Static path of the photo named after the slug, or "" when there is none."""
+    for extension in IMAGE_EXTENSIONS:
+        path = f"catalog/{folder}/{slug}.{extension}"
+        if (STATIC_DIR / path).is_file():
+            return path
+    return ""
+
+
 class Category(models.Model):
     name = models.CharField("tên", max_length=100)
     slug = models.SlugField(unique=True)
@@ -27,6 +36,10 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def image(self):
+        return find_photo("categories", self.slug)
 
 
 class Brand(models.Model):
@@ -65,12 +78,7 @@ class Product(models.Model):
 
     @property
     def image(self):
-        """Static path of the photo named after the slug, or "" when there is none."""
-        for extension in IMAGE_EXTENSIONS:
-            path = f"catalog/products/{self.slug}.{extension}"
-            if (STATIC_DIR / path).is_file():
-                return path
-        return ""
+        return find_photo("products", self.slug)
 
 
 class ProductVariant(models.Model):

@@ -12,7 +12,7 @@ from reviews.seed_reviews import seed_reviews
 
 
 class Command(BaseCommand):
-    help = "Nạp dữ liệu demo Techpro. Chạy lại sẽ đưa giá, tồn kho và mật khẩu admin về ban đầu."
+    help = "Nạp dữ liệu demo PCZONE. Chạy lại sẽ đưa giá, tồn kho và mật khẩu admin về ban đầu."
 
     @transaction.atomic
     def handle(self, *args, **options):
