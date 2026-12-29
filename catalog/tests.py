@@ -315,3 +315,35 @@ class CatalogPageTests(SeededTestCase):
         for product in Product.objects.all():
             url = reverse("catalog:product_detail", args=[product.slug])
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_card_adds_the_shown_variant_to_the_cart(self):
+        page = self.client.get(reverse("catalog:home"))
+        first = page.context["deals"][0]
+        self.assertContains(page, f'name="sku" value="{first.sku}"')
+        self.client.post(reverse("cart:add"), {"sku": first.sku, "quantity": 1})
+        self.assertContains(self.client.get(reverse("cart:detail")), first.name)
+
+    def test_card_shows_the_average_of_visible_reviews_only(self):
+        product = selectors.list_products().get(slug="logitech-g413")
+        self.assertEqual((product.review_count, product.review_average), (4, 4.25))
+        product.reviews.filter(rating=3).update(is_visible=False)
+        product = selectors.list_products().get(slug="logitech-g413")
+        self.assertEqual(product.review_count, 3)
+
+    def test_favorite_is_saved_then_removed(self):
+        product = Product.objects.get(slug="logitech-g413")
+        url = reverse("catalog:toggle_favorite", args=[product.slug])
+        page = reverse("catalog:favorites")
+        self.assertEqual(self.client.get(url).status_code, 405)
+        added = self.client.post(url, headers={"accept": "application/json"})
+        self.assertEqual(added.json(), {"active": True, "count": 1})
+        self.assertContains(self.client.get(page), product.name)
+        self.assertRedirects(self.client.post(url, {"next": page}), page)
+        self.assertNotContains(self.client.get(page), product.name)
+
+    def test_favorite_ignores_outside_addresses_and_unknown_products(self):
+        url = reverse("catalog:toggle_favorite", args=["logitech-g413"])
+        response = self.client.post(url, {"next": "https://example.com/"})
+        self.assertRedirects(response, reverse("catalog:favorites"))
+        missing = reverse("catalog:toggle_favorite", args=["khong-co"])
+        self.assertEqual(self.client.post(missing).status_code, 404)

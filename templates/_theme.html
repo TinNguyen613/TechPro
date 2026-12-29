@@ -1,8 +1,36 @@
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
+{# Colours by purpose. Staff pages and paper are light; `shop` switches customer pages to dark. #}
+{% if shop %}<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;1,800&display=swap">
+  {% endif %}<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.18/dist/index.global.js"></script>
   <style type="text/tailwindcss">
     @theme {
       --color-navy: #03226b;
       --color-sun: #ffcf0d;
       --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      --font-display: "Exo 2", "Segoe UI", system-ui, sans-serif;
+      {% include "_light_colors.html" %}
     }
+    {% if shop %}
+    @media screen {
+      :root {
+        color-scheme: dark; accent-color: #a3f916;
+        --color-page: #04090b; --color-surface: #0b151a; --color-raised: #16242b; --color-field: #071014;
+        --color-line: #263942; --color-ink: #ffffff; --color-body: #dbe6ea; --color-muted: #9fb0b8; --color-faint: #50626b;
+        --color-accent: #a3f916; --color-accent-hover: #c0ff52; --color-on-accent: #071003; --color-accent-soft: #17270c; --color-price: #a3f916;
+        --color-danger: #ff8a8a; --color-danger-soft: #331316; --color-warn: #fcd679; --color-warn-soft: #2e2410; --color-ok: #6ee79a; --color-ok-soft: #0d2a1a;
+      }
+      .paper { color-scheme: light; color: #1e293b; {% include "_light_colors.html" %} }
+    }
+    @layer components {
+      /* Product photos have a white background and many products are black. */
+      .photo { border-radius: 0.5rem; background: linear-gradient(#ffffff, #dfe7ea); }
+      .hero-lines {
+        background:
+          linear-gradient(115deg, transparent 0 62%, #a3f91612 62% 63%, transparent 63% 70%, #a3f9161f 70% 70.3%, transparent 70.3%),
+          radial-gradient(60% 90% at 30% 75%, #0f5a2a66, transparent), #04090b;
+      }
+      .shop-title::before { content: ""; width: 2rem; height: 1.1rem; flex: none;
+        background: repeating-linear-gradient(110deg, var(--color-accent) 0 6px, transparent 6px 11px); }
+    }
+    {% endif %}
   </style>

@@ -1,41 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Thanh toán - PCZONE{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold text-navy">Thanh toán</h1>
+<h1 class="text-2xl font-bold text-ink">Thanh toán</h1>
 <form method="post" class="mt-4 grid items-start gap-6 lg:grid-cols-[1fr_24rem]" novalidate>
   {% csrf_token %}
   {{ form.idempotency_key }}
-  <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+  <section class="space-y-4 rounded-xl border border-line bg-surface p-5">
     <h2 class="text-lg font-bold">Thông tin giao hàng</h2>
-    {% if not user.is_authenticated %}<p class="text-sm text-slate-500"><a href="{% url 'accounts:login' %}?next={{ request.path|urlencode:'' }}" class="font-medium text-blue-700 hover:underline">Đăng nhập</a> để lưu đơn vào lịch sử, hoặc đặt hàng không cần tài khoản.</p>{% endif %}
+    {% if not user.is_authenticated %}<p class="text-sm text-muted"><a href="{% url 'accounts:login' %}?next={{ request.path|urlencode:'' }}" class="font-medium text-accent hover:underline">Đăng nhập</a> để lưu đơn vào lịch sử, hoặc đặt hàng không cần tài khoản.</p>{% endif %}
     {% for field in form.visible_fields %}
     {% if field.name != "payment_method" %}
     <div>
       <label for="{{ field.id_for_label }}" class="font-medium">{{ field.label }}</label>
       {{ field }}
-      {% for error in field.errors %}<p id="{{ field.auto_id }}_error" class="mt-1 text-sm text-red-600">{{ error }}</p>{% endfor %}
+      {% for error in field.errors %}<p id="{{ field.auto_id }}_error" class="mt-1 text-sm text-danger">{{ error }}</p>{% endfor %}
     </div>
     {% endif %}
     {% endfor %}
     <fieldset>
       <legend class="text-lg font-bold">{{ form.payment_method.label }}</legend>
       {% for radio in form.payment_method %}
-      <label class="mt-2 flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 has-checked:border-blue-700 has-checked:bg-blue-50 [&_input]:size-4">{{ radio.tag }}{{ radio.choice_label }}</label>
+      <label class="mt-2 flex cursor-pointer items-center gap-3 rounded-lg border border-line px-4 py-3 has-checked:border-accent has-checked:bg-accent-soft [&_input]:size-4">{{ radio.tag }}{{ radio.choice_label }}</label>
       {% endfor %}
-      {% for error in form.payment_method.errors %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endfor %}
+      {% for error in form.payment_method.errors %}<p class="mt-1 text-sm text-danger">{{ error }}</p>{% endfor %}
     </fieldset>
   </section>
 
-  <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-    <div class="flex items-baseline justify-between"><h2 class="text-lg font-bold">Đơn hàng</h2><a href="{% url 'cart:detail' %}" class="text-sm font-medium text-blue-700 hover:underline">Sửa giỏ hàng</a></div>
+  <section class="space-y-4 rounded-xl border border-line bg-surface p-5">
+    <div class="flex items-baseline justify-between"><h2 class="text-lg font-bold">Đơn hàng</h2><a href="{% url 'cart:detail' %}" class="text-sm font-medium text-accent hover:underline">Sửa giỏ hàng</a></div>
     <ul class="space-y-3 text-sm">
       {% for line in summary.lines %}
-      <li class="flex justify-between gap-4"><span>{{ line.item.variant.product.name }} <span class="block text-slate-500">{{ line.item.variant.name }} &times; {{ line.item.quantity }}</span></span><span class="font-medium whitespace-nowrap">{{ line.line_total }}đ</span></li>
+      <li class="flex justify-between gap-4"><span>{{ line.item.variant.product.name }} <span class="block text-muted">{{ line.item.variant.name }} &times; {{ line.item.quantity }}</span></span><span class="font-medium whitespace-nowrap">{{ line.line_total }}đ</span></li>
       {% endfor %}
     </ul>
-    <p class="text-sm text-slate-500">Khu vực giao hàng: {{ summary.cart.get_region_display }}. Dự kiến giao {{ delivery.0|date:"d/m" }} - {{ delivery.1|date:"d/m/Y" }}.</p>
+    <p class="text-sm text-muted">Khu vực giao hàng: {{ summary.cart.get_region_display }}. Dự kiến giao {{ delivery.0|date:"d/m" }} - {{ delivery.1|date:"d/m/Y" }}.</p>
     {% include "orders/_amounts.html" with amounts=summary.quote code=summary.cart.discount_code %}
-    <button class="w-full rounded-lg bg-orange-600 py-3 font-semibold text-white hover:bg-orange-700">Đặt hàng</button>
+    <button class="w-full rounded-lg bg-accent py-3 font-semibold text-on-accent hover:bg-accent-hover">Đặt hàng</button>
   </section>
 </form>
 {% endblock %}

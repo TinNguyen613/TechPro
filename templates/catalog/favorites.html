@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sản phẩm yêu thích - PCZONE{% endblock %}
+{% block content %}
+<h1 class="shop-title flex items-center gap-3 text-2xl font-bold text-ink">Sản phẩm yêu thích</h1>
+{% if products %}
+<div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+  {% for product in products %}{% include "catalog/_card.html" %}{% endfor %}
+</div>
+{% else %}
+<div class="mt-4 rounded-xl border border-line bg-surface p-10 text-center">
+  <p class="text-lg font-semibold">Bạn chưa lưu sản phẩm nào</p>
+  <p class="mt-1 text-muted">Bấm biểu tượng trái tim trên sản phẩm để lưu lại.</p>
+  <a href="{% url 'catalog:product_list' %}" class="mt-4 inline-block font-medium text-accent hover:underline">Xem sản phẩm</a>
+</div>
+{% endif %}
+{% endblock %}

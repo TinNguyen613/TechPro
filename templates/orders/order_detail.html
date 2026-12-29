@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Đơn hàng {{ order.code }} - PCZONE{% endblock %}
 {% block content %}
-<section class="mx-auto max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+<section class="mx-auto max-w-3xl space-y-6 rounded-2xl border border-line bg-surface p-5 sm:p-8">
   <div>
-    <h1 class="text-2xl font-bold text-navy">Đơn hàng {{ order.code }}</h1>
-    <p class="mt-1 text-slate-500">Đặt lúc {{ order.created_at|date:"H:i d/m/Y" }}. Hãy lưu lại mã đơn.</p>
+    <h1 class="text-2xl font-bold text-ink">Đơn hàng {{ order.code }}</h1>
+    <p class="mt-1 text-muted">Đặt lúc {{ order.created_at|date:"H:i d/m/Y" }}. Hãy lưu lại mã đơn.</p>
     <div class="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
       {% include "orders/_badges.html" %}
     </div>
   </div>
 
   {% if order.awaiting_payment and order.payment_method == "bank" %}
-  <section class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+  <section class="rounded-lg border border-warn bg-warn-soft p-4 text-warn">
     <h2 class="font-bold">Thông tin chuyển khoản</h2>
     <p class="text-sm">Tài khoản giả lập cho bản demo, không chuyển tiền thật.</p>
     <dl class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
@@ -24,19 +24,19 @@
     <p class="mt-3 text-sm">Đơn được xác nhận sau khi cửa hàng kiểm tra đã nhận tiền.</p>
   </section>
   {% elif order.awaiting_payment %}
-  <div class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+  <div class="rounded-lg border border-warn bg-warn-soft p-4 text-warn">
     <p>{% if order.payment_status == "failed" %}Thanh toán chưa thành công. Đơn vẫn được giữ, bạn có thể thử lại.{% else %}Đơn đang chờ thanh toán.{% endif %}</p>
-    <a href="{% url 'orders:vnpay' order.code %}" class="mt-3 inline-block rounded-lg bg-blue-700 px-5 py-2 font-semibold text-white hover:bg-blue-800">Thanh toán qua VNPay giả lập</a>
+    <a href="{% url 'orders:vnpay' order.code %}" class="mt-3 inline-block rounded-lg bg-accent px-5 py-2 font-semibold text-on-accent hover:bg-accent-hover">Thanh toán qua VNPay giả lập</a>
   </div>
   {% endif %}
 
-  <section class="border-t border-slate-200 pt-4">
+  <section class="border-t border-line pt-4">
     <h2 class="font-bold">Tiến trình đơn hàng</h2>
     {% if order.status != "delivered" and order.status != "cancelled" and not order.awaiting_payment %}<p class="mt-1">Dự kiến giao: <strong>{{ delivery.0|date:"d/m" }} - {{ delivery.1|date:"d/m/Y" }}</strong></p>{% endif %}
     <ol class="mt-3 space-y-3">
       {% for label, time in timeline %}
-      <li class="flex items-center gap-3 {% if not time %}text-slate-500{% endif %}">
-        <span aria-hidden="true" class="size-3.5 shrink-0 rounded-full {% if time %}bg-green-600{% else %}border-2 border-slate-300{% endif %}"></span>
+      <li class="flex items-center gap-3 {% if not time %}text-muted{% endif %}">
+        <span aria-hidden="true" class="size-3.5 shrink-0 rounded-full {% if time %}bg-green-600{% else %}border-2 border-line{% endif %}"></span>
         <span class="flex-1 {% if time %}font-medium{% endif %}">{{ label }}</span>
         <span class="text-sm">{% if time %}{{ time|date:"H:i d/m/Y" }}{% else %}Chưa đến bước này{% endif %}</span>
       </li>
@@ -44,24 +44,24 @@
     </ol>
   </section>
 
-  <dl class="grid border-t border-slate-200 pt-4 gap-x-6 gap-y-3 sm:grid-cols-2">
-    <div><dt class="text-sm text-slate-500">Người nhận</dt><dd>{{ order.full_name }}</dd></div>
-    <div><dt class="text-sm text-slate-500">Số điện thoại</dt><dd>{{ order.phone }}</dd></div>
-    <div><dt class="text-sm text-slate-500">Email</dt><dd class="break-words">{{ order.email }}</dd></div>
-    <div><dt class="text-sm text-slate-500">Thanh toán</dt><dd>{{ order.get_payment_method_display }}</dd></div>
-    <div class="sm:col-span-2"><dt class="text-sm text-slate-500">Địa chỉ</dt><dd class="break-words">{{ order.address }} ({{ order.get_region_display }})</dd></div>
+  <dl class="grid border-t border-line pt-4 gap-x-6 gap-y-3 sm:grid-cols-2">
+    <div><dt class="text-sm text-muted">Người nhận</dt><dd>{{ order.full_name }}</dd></div>
+    <div><dt class="text-sm text-muted">Số điện thoại</dt><dd>{{ order.phone }}</dd></div>
+    <div><dt class="text-sm text-muted">Email</dt><dd class="break-words">{{ order.email }}</dd></div>
+    <div><dt class="text-sm text-muted">Thanh toán</dt><dd>{{ order.get_payment_method_display }}</dd></div>
+    <div class="sm:col-span-2"><dt class="text-sm text-muted">Địa chỉ</dt><dd class="break-words">{{ order.address }} ({{ order.get_region_display }})</dd></div>
   </dl>
 
-  <ul class="space-y-3 border-t border-slate-200 pt-4">
+  <ul class="space-y-3 border-t border-line pt-4">
     {% for item in order.items.all %}
-    <li class="flex justify-between gap-4"><span>{{ item.product_name }} <span class="block text-sm text-slate-500">{{ item.variant_name }}, {{ item.unit_price }}đ &times; {{ item.quantity }}</span></span><span class="font-medium whitespace-nowrap">{{ item.line_total }}đ</span></li>
+    <li class="flex justify-between gap-4"><span>{{ item.product_name }} <span class="block text-sm text-muted">{{ item.variant_name }}, {{ item.unit_price }}đ &times; {{ item.quantity }}</span></span><span class="font-medium whitespace-nowrap">{{ item.line_total }}đ</span></li>
     {% endfor %}
   </ul>
   {% include "orders/_amounts.html" with amounts=order code=order.discount_code %}
   <div class="flex flex-wrap items-center gap-5">
-    {% if order.status != "cancelled" %}<a href="{% url 'orders:invoice' order.code %}" class="rounded-lg border border-blue-700 px-5 py-2 font-semibold text-blue-700 hover:bg-blue-50">Xem và in phiếu bán hàng</a>
-    <a href="{% url 'invoices:customer' order.code %}" class="rounded-lg border border-blue-700 px-5 py-2 font-semibold text-blue-700 hover:bg-blue-50">Hóa đơn GTGT (VAT)</a>{% endif %}
-    <a href="{% url 'catalog:product_list' %}" class="font-medium text-blue-700 hover:underline">Tiếp tục mua sắm</a>
+    {% if order.status != "cancelled" %}<a href="{% url 'orders:invoice' order.code %}" class="rounded-lg border border-accent px-5 py-2 font-semibold text-accent hover:bg-accent-soft">Xem và in phiếu bán hàng</a>
+    <a href="{% url 'invoices:customer' order.code %}" class="rounded-lg border border-accent px-5 py-2 font-semibold text-accent hover:bg-accent-soft">Hóa đơn GTGT (VAT)</a>{% endif %}
+    <a href="{% url 'catalog:product_list' %}" class="font-medium text-accent hover:underline">Tiếp tục mua sắm</a>
   </div>
 </section>
 {% endblock %}

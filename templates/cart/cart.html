@@ -2,43 +2,43 @@
 {% block title %}Giỏ hàng - PCZONE{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-baseline justify-between gap-3">
-  <h1 class="text-2xl font-bold text-navy">Giỏ hàng của bạn</h1>
-  <a href="{% url 'catalog:product_list' %}" class="text-sm font-medium text-blue-700 hover:underline">Tiếp tục mua sắm</a>
+  <h1 class="text-2xl font-bold text-ink">Giỏ hàng của bạn</h1>
+  <a href="{% url 'catalog:product_list' %}" class="text-sm font-medium text-accent hover:underline">Tiếp tục mua sắm</a>
 </div>
 
 {% if not summary.lines %}
-<div class="mt-4 rounded-xl border border-slate-200 bg-white p-10 text-center">
+<div class="mt-4 rounded-xl border border-line bg-surface p-10 text-center">
   <p class="text-lg font-semibold">Giỏ hàng đang trống</p>
-  <a href="{% url 'catalog:product_list' %}" class="mt-4 inline-block rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800">Xem sản phẩm</a>
+  <a href="{% url 'catalog:product_list' %}" class="mt-4 inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-on-accent hover:bg-accent-hover">Xem sản phẩm</a>
 </div>
 {% else %}
 <div class="mt-4 grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
-  <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+  <ul class="divide-y divide-line rounded-xl border border-line bg-surface">
     {% for line in summary.lines %}
     {% with item=line.item variant=line.item.variant product=line.item.variant.product %}
     <li class="flex flex-wrap items-center gap-3 p-4">
-      <div class="w-20 shrink-0 rounded-lg border border-slate-200 bg-white p-2 [&_img]:h-14 [&_svg]:h-14">{% include "catalog/_image.html" %}</div>
+      <div class="w-20 shrink-0 rounded-lg photo p-2 [&_img]:h-14 [&_svg]:h-14">{% include "catalog/_image.html" %}</div>
       <div class="min-w-0 flex-1 basis-40">
-        <a href="{% url 'catalog:product_detail' product.slug %}?v={{ variant.sku|urlencode }}" class="font-semibold hover:text-blue-700">{{ product.name }}</a>
-        <p class="text-sm text-slate-500">{{ variant.name }}</p>
+        <a href="{% url 'catalog:product_detail' product.slug %}?v={{ variant.sku|urlencode }}" class="font-semibold hover:text-accent">{{ product.name }}</a>
+        <p class="text-sm text-muted">{{ variant.name }}</p>
         <p class="text-sm">{{ variant.sale_price }}đ</p>
-        {% if line.problem %}<p role="alert" class="mt-1 text-sm font-medium text-red-600">{{ line.problem }}</p>{% endif %}
+        {% if line.problem %}<p role="alert" class="mt-1 text-sm font-medium text-danger">{{ line.problem }}</p>{% endif %}
       </div>
       <div class="flex items-center">
         <form method="post" action="{% url 'cart:update' item.pk %}">{% csrf_token %}
-          <button name="quantity" value="{{ item.quantity|add:-1 }}" aria-label="Giảm số lượng" {% if item.quantity <= 1 %}disabled{% endif %} class="size-10 rounded-l-lg border border-slate-300 text-lg hover:bg-slate-100 disabled:text-slate-300 disabled:hover:bg-white">&minus;</button>
+          <button name="quantity" value="{{ item.quantity|add:-1 }}" aria-label="Giảm số lượng" {% if item.quantity <= 1 %}disabled{% endif %} class="size-10 rounded-l-lg border border-line text-lg hover:bg-raised disabled:text-faint disabled:hover:bg-surface">&minus;</button>
         </form>
         <form method="post" action="{% url 'cart:update' item.pk %}">{% csrf_token %}
-          <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="99" required aria-label="Số lượng" onchange="this.form.requestSubmit()" class="h-10 w-16 border-y border-slate-300 text-center">
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="99" required aria-label="Số lượng" onchange="this.form.requestSubmit()" class="h-10 w-16 border-y border-line text-center">
         </form>
         <form method="post" action="{% url 'cart:update' item.pk %}">{% csrf_token %}
-          <button name="quantity" value="{{ item.quantity|add:1 }}" aria-label="Tăng số lượng" {% if item.quantity >= line.max_quantity %}disabled{% endif %} class="size-10 rounded-r-lg border border-slate-300 text-lg hover:bg-slate-100 disabled:text-slate-300 disabled:hover:bg-white">+</button>
+          <button name="quantity" value="{{ item.quantity|add:1 }}" aria-label="Tăng số lượng" {% if item.quantity >= line.max_quantity %}disabled{% endif %} class="size-10 rounded-r-lg border border-line text-lg hover:bg-raised disabled:text-faint disabled:hover:bg-surface">+</button>
         </form>
       </div>
       <div class="ml-auto w-28 text-right">
         <p class="font-bold">{{ line.line_total }}đ</p>
         <form method="post" action="{% url 'cart:remove' item.pk %}">{% csrf_token %}
-          <button aria-label="Xóa {{ product.name }}" class="-mr-2 rounded px-2 py-1 text-sm text-red-600 hover:bg-red-50">Xóa</button>
+          <button aria-label="Xóa {{ product.name }}" class="-mr-2 rounded px-2 py-1 text-sm text-danger hover:bg-danger-soft">Xóa</button>
         </form>
       </div>
     </li>
@@ -47,40 +47,40 @@
   </ul>
 
   {% with quote=summary.quote code=summary.cart.discount_code %}
-  <section class="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+  <section class="space-y-5 rounded-xl border border-line bg-surface p-5">
     <form method="post" action="{% url 'cart:set_region' %}">{% csrf_token %}
       <label class="font-semibold">Khu vực giao hàng
-        <select name="region" onchange="this.form.submit()" class="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal">
+        <select name="region" onchange="this.form.submit()" class="mt-2 block w-full rounded-lg border border-line bg-surface px-3 py-2 font-normal">
           {% for value, label, fee in regions %}<option value="{{ value }}" {% if value == summary.cart.region %}selected{% endif %}>{{ label }} ({{ fee }}đ)</option>{% endfor %}
         </select>
       </label>
-      <noscript><button class="mt-2 rounded-lg border border-slate-300 px-3 py-1">Cập nhật</button></noscript>
+      <noscript><button class="mt-2 rounded-lg border border-line px-3 py-1">Cập nhật</button></noscript>
     </form>
 
     {% if code %}
     <form method="post" action="{% url 'cart:remove_discount' %}" class="flex items-center justify-between gap-2">{% csrf_token %}
       <span>Mã giảm giá: <strong>{{ code.code }}</strong></span>
-      <button class="rounded px-2 py-1 text-sm text-red-600 hover:bg-red-50">Bỏ mã</button>
+      <button class="rounded px-2 py-1 text-sm text-danger hover:bg-danger-soft">Bỏ mã</button>
     </form>
-    {% if quote.discount_error %}<p role="alert" class="text-sm font-medium text-red-600">{{ quote.discount_error }}</p>{% endif %}
+    {% if quote.discount_error %}<p role="alert" class="text-sm font-medium text-danger">{{ quote.discount_error }}</p>{% endif %}
     {% else %}
     <form method="post" action="{% url 'cart:apply_discount' %}">{% csrf_token %}
       <label for="code" class="font-semibold">Mã giảm giá</label>
       <div class="mt-2 flex gap-2">
-        <input id="code" name="code" maxlength="30" required autocomplete="off" placeholder="Nhập mã" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 uppercase placeholder:normal-case">
-        <button class="rounded-lg bg-blue-700 px-4 font-medium text-white hover:bg-blue-800">Áp dụng</button>
+        <input id="code" name="code" maxlength="30" required autocomplete="off" placeholder="Nhập mã" class="min-w-0 flex-1 rounded-lg border border-line px-3 py-2 uppercase placeholder:normal-case">
+        <button class="rounded-lg bg-accent px-4 font-medium text-on-accent hover:bg-accent-hover">Áp dụng</button>
       </div>
     </form>
     {% endif %}
 
-    <dl class="space-y-2 border-t border-slate-200 pt-4">
+    <dl class="space-y-2 border-t border-line pt-4">
       <div class="flex justify-between"><dt>Tạm tính</dt><dd>{{ quote.subtotal }}đ</dd></div>
-      {% if quote.discount %}<div class="flex justify-between text-green-700"><dt>Giảm giá</dt><dd>-{{ quote.discount }}đ</dd></div>{% endif %}
+      {% if quote.discount %}<div class="flex justify-between text-ok"><dt>Giảm giá</dt><dd>-{{ quote.discount }}đ</dd></div>{% endif %}
       <div class="flex justify-between"><dt>Phí vận chuyển</dt><dd>{{ quote.shipping_fee }}đ</dd></div>
-      <div class="flex items-baseline justify-between border-t border-slate-200 pt-3 font-bold"><dt>Tổng cộng</dt><dd class="text-2xl text-red-600">{{ quote.total }}đ</dd></div>
+      <div class="flex items-baseline justify-between border-t border-line pt-3 font-bold"><dt>Tổng cộng</dt><dd class="text-2xl text-price">{{ quote.total }}đ</dd></div>
     </dl>
-    {% if summary.has_problem %}<p class="text-sm text-red-600">Hãy sửa số lượng hoặc xóa các sản phẩm không đủ hàng.</p>{% endif %}
-    {% if summary.can_checkout %}<a href="{% url 'orders:checkout' %}" class="block rounded-lg bg-orange-600 py-3 text-center font-semibold text-white hover:bg-orange-700">Tiến hành thanh toán</a>{% endif %}
+    {% if summary.has_problem %}<p class="text-sm text-danger">Hãy sửa số lượng hoặc xóa các sản phẩm không đủ hàng.</p>{% endif %}
+    {% if summary.can_checkout %}<a href="{% url 'orders:checkout' %}" class="block rounded-lg bg-accent py-3 text-center font-semibold text-on-accent hover:bg-accent-hover">Tiến hành thanh toán</a>{% endif %}
   </section>
   {% endwith %}
 </div>

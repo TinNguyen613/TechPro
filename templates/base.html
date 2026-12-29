@@ -1,58 +1,96 @@
-{% load photos static %}<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}PCZONE - Linh kiện, phụ kiện và thiết bị in{% endblock %}</title>
   <link rel="icon" href="{% static 'catalog/brand/icon.png' %}">
-  {% include "_theme.html" %}
+  {% include "_theme.html" with shop=True %}
 </head>
-<body class="flex min-h-screen flex-col bg-slate-50 text-slate-800 print:bg-white">
-  <header class="bg-white shadow-sm print:hidden">
-    <div class="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-2 gap-y-3 px-4 py-3 sm:gap-x-8">
-      <a href="{% url 'catalog:home' %}"><img {% photo_src 'catalog/brand/logo.webp' %} alt="PCZONE" width="640" height="142" class="h-7 w-auto sm:h-11"></a>
-      <form action="{% url 'catalog:product_list' %}" role="search" class="order-last flex w-full sm:order-none sm:mx-auto sm:w-auto sm:max-w-2xl sm:flex-1">
+<body class="flex min-h-screen flex-col bg-page text-body print:bg-white">
+  <header class="border-b border-line bg-page print:hidden">
+    <div class="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-2.5 sm:gap-x-8">
+      <a href="{% url 'catalog:home' %}"><img src="{% static 'catalog/brand/logo-dark.webp' %}" alt="PCZONE" width="488" height="120" class="h-10 w-auto sm:h-14"></a>
+      <form action="{% url 'catalog:product_list' %}" role="search" class="order-last flex w-full rounded-full border border-line bg-surface focus-within:border-accent sm:order-none sm:mx-auto sm:w-auto sm:max-w-2xl sm:flex-1">
         <input type="search" name="q" value="{{ query|default:'' }}" maxlength="100" aria-label="Tìm sản phẩm"
-               placeholder="Tìm sản phẩm, ví dụ: ban phim"
-               class="min-w-0 flex-1 rounded-l-lg border border-slate-300 px-4 py-2.5 focus:border-blue-600 focus:outline-none">
-        <button class="flex items-center gap-2 rounded-r-lg bg-blue-700 px-5 font-semibold text-white hover:bg-blue-800">{% include "_icon.html" with name="search" %}<span class="sr-only md:not-sr-only">Tìm kiếm</span></button>
+               placeholder="Tìm kiếm sản phẩm, ví dụ: ban phim"
+               class="min-w-0 flex-1 rounded-l-full px-5 py-2.5 placeholder:text-muted focus:outline-none">
+        <button class="flex items-center gap-2 rounded-full bg-accent px-5 font-semibold text-on-accent hover:bg-accent-hover">{% include "_icon.html" with name="search" %}<span class="sr-only lg:not-sr-only">Tìm kiếm</span></button>
       </form>
       <div class="ml-auto flex items-center sm:ml-0">
-        <a href="{% if user.is_authenticated %}{% url 'accounts:orders' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="flex items-center gap-2 rounded-lg px-2 py-2 font-medium text-navy hover:bg-slate-100 sm:px-3">{% include "_icon.html" with name="user" size="size-6" %}<span class="sr-only truncate sm:not-sr-only sm:max-w-40">{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% else %}Đăng nhập{% endif %}</span></a>
-        <a href="{% url 'cart:detail' %}" class="flex items-center gap-2 rounded-lg px-2 py-2 font-medium text-navy hover:bg-slate-100 sm:px-3">
-          {% include "_icon.html" with name="cart" size="size-6" %}
-          <span class="sr-only lg:not-sr-only">Giỏ hàng</span> <span class="min-w-6 rounded-full bg-red-600 px-1.5 text-center text-sm font-bold text-white">{{ cart_count }}</span>
+        <div class="group relative">
+          <a href="{% if user.is_authenticated %}{% url 'accounts:orders' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="flex items-center gap-2 rounded-lg px-2 py-2 font-medium hover:text-accent sm:px-3">{% include "_icon.html" with name="user" size="size-6" %}<span class="sr-only truncate lg:not-sr-only lg:max-w-40">{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% else %}Tài khoản{% endif %}</span><span class="hidden lg:block">{% include "_icon.html" with name="down" size="size-4" %}</span></a>
+          <div class="absolute top-full right-0 z-30 hidden w-52 rounded-lg border border-line bg-surface py-2 shadow-xl lg:group-focus-within:block lg:group-hover:block">
+            {% if user.is_authenticated %}
+            <a href="{% url 'accounts:orders' %}" class="block px-4 py-2 hover:bg-raised hover:text-accent">Đơn hàng của tôi</a>
+            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="w-full px-4 py-2 text-left hover:bg-raised hover:text-accent">Đăng xuất</button></form>
+            {% else %}
+            <a href="{% url 'accounts:login' %}" class="block px-4 py-2 hover:bg-raised hover:text-accent">Đăng nhập</a>
+            <a href="{% url 'accounts:register' %}" class="block px-4 py-2 hover:bg-raised hover:text-accent">Đăng ký</a>
+            {% endif %}
+          </div>
+        </div>
+        <a href="{% url 'catalog:favorites' %}" class="relative rounded-lg px-2 py-2 hover:text-accent sm:px-3">{% include "_icon.html" with name="heart" size="size-6" %}<span class="sr-only">Yêu thích</span>
+          <span id="favorite-count" class="absolute -top-0.5 right-0 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-bold text-on-accent" {% if not favorite_ids %}hidden{% endif %}>{{ favorite_ids|length }}</span></a>
+        <a href="{% url 'cart:detail' %}" class="flex items-center gap-3 rounded-lg px-2 py-2 font-medium hover:text-accent sm:border-l sm:border-line sm:px-4">
+          <span class="relative">{% include "_icon.html" with name="cart" size="size-7" %}<span class="absolute -top-2 -right-2.5 min-w-5 rounded-full bg-accent px-1 text-center text-xs leading-5 font-bold text-on-accent">{{ cart_count }}</span></span>
+          <span class="sr-only lg:not-sr-only">Giỏ hàng</span>
         </a>
       </div>
     </div>
-    <nav class="bg-navy text-white" aria-label="Danh mục chính">
-      {% with page=request.resolver_match.view_name on="bg-sun text-navy" off="hover:bg-white/10" %}
-      <div class="mx-auto flex max-w-[90rem] overflow-x-auto px-2 text-sm font-semibold whitespace-nowrap lg:overflow-visible lg:px-4">
-        <a href="{% url 'catalog:home' %}" class="flex items-center gap-2 px-4 py-3 {% if page == 'catalog:home' %}{{ on }}{% else %}{{ off }}{% endif %}">{% include "_icon.html" with name="home" %}Trang chủ</a>
-        <a href="{% url 'catalog:product_list' %}" class="flex items-center gap-2 px-4 py-3 {% if page == 'catalog:product_list' and not category %}{{ on }}{% else %}{{ off }}{% endif %}">{% include "_icon.html" with name="grid" %}Tất cả sản phẩm</a>
+    <nav class="border-t border-line bg-surface" aria-label="Danh mục chính">
+      {% with page=request.resolver_match.view_name on="bg-accent text-on-accent" off="text-ink hover:text-accent" item="flex items-center gap-2 rounded-xl px-4 py-2.5" %}
+      <div class="mx-auto flex max-w-[90rem] items-center gap-1 overflow-x-auto px-4 py-1 text-sm [scrollbar-width:none] font-semibold whitespace-nowrap lg:overflow-visible">
+        <a href="{% url 'catalog:home' %}" class="{{ item }} {% if page == 'catalog:home' %}{{ on }}{% else %}{{ off }}{% endif %}">{% include "_icon.html" with name="home" %}Trang chủ</a>
+        <a href="{% url 'catalog:product_list' %}" class="{{ item }} {% if page == 'catalog:product_list' and not category %}{{ on }}{% else %}{{ off }}{% endif %}">Tất cả sản phẩm</a>
         {% for root in nav_categories %}
         <div class="group relative">
-          <a href="{% url 'catalog:product_list' %}?category={{ root.slug }}" class="flex items-center gap-2 px-4 py-3 {% if page == 'catalog:product_list' and category and category == root or category and category.parent == root %}{{ on }}{% else %}{{ off }}{% endif %}">{% include "_icon.html" with name=root.slug %}{{ root.name }}<span class="hidden lg:block">{% include "_icon.html" with name="down" size="size-4" %}</span></a>
-          <div class="absolute top-full left-0 z-20 hidden min-w-full rounded-b-lg bg-white py-2 text-slate-800 shadow-lg lg:group-focus-within:block lg:group-hover:block">
-            {% for child in root.children.all %}<a href="{% url 'catalog:product_list' %}?category={{ child.slug }}" class="block px-4 py-2 font-medium hover:bg-blue-50 hover:text-blue-700">{{ child.name }}</a>{% endfor %}
+          <a href="{% url 'catalog:product_list' %}?category={{ root.slug }}" class="{{ item }} {% if page == 'catalog:product_list' and category and category == root or category and category.parent == root %}{{ on }}{% else %}{{ off }}{% endif %}">{{ root.name }}<span class="hidden lg:block">{% include "_icon.html" with name="down" size="size-4" %}</span></a>
+          <div class="absolute top-full left-0 z-20 hidden min-w-full rounded-lg border border-line bg-surface py-2 shadow-xl lg:group-focus-within:block lg:group-hover:block">
+            {% for child in root.children.all %}<a href="{% url 'catalog:product_list' %}?category={{ child.slug }}" class="block px-4 py-2 font-medium hover:bg-raised hover:text-accent">{{ child.name }}</a>{% endfor %}
           </div>
         </div>
         {% endfor %}
-        <a href="{% url 'pcbuild:builder' %}" class="flex items-center gap-2 px-4 py-3 {% if page == 'pcbuild:builder' %}{{ on }}{% else %}{{ off }}{% endif %}">{% include "_icon.html" with name="wrench" %}Lắp ráp PC</a>
-        <a href="{% url 'orders:track' %}" class="flex items-center gap-2 px-4 py-3 {% if page == 'orders:track' %}{{ on }}{% else %}{{ off }}{% endif %}">{% include "_icon.html" with name="box" %}Tra cứu đơn hàng</a>
+        <a href="{% url 'pcbuild:builder' %}" class="{{ item }} {% if page == 'pcbuild:builder' %}{{ on }}{% else %}{{ off }}{% endif %}">Lắp ráp PC</a>
+        <a href="{% url 'orders:track' %}" class="{{ item }} {% if page == 'orders:track' %}{{ on }}{% else %}{{ off }}{% endif %}">Tra cứu đơn hàng</a>
+        <ul class="ml-auto hidden gap-6 font-normal xl:flex">
+          <li class="flex items-center gap-2">{% include "_icon.html" with name="truck" %}Giao hàng toàn quốc</li>
+          <li class="flex items-center gap-2">{% include "_icon.html" with name="shield" %}Bảo hành 12 tháng</li>
+        </ul>
       </div>
       {% endwith %}
     </nav>
   </header>
 
+  {% block hero %}{% endblock %}
   <main class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6">
     {% for message in messages %}
-    <p role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}" class="mb-4 rounded-lg border px-4 py-3 {% if message.level_tag == 'error' %}border-red-300 bg-red-50 text-red-800{% else %}border-green-300 bg-green-50 text-green-800{% endif %}">{{ message }}</p>
+    <p role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}" class="mb-4 rounded-lg border px-4 py-3 {% if message.level_tag == 'error' %}border-danger bg-danger-soft text-danger{% else %}border-ok bg-ok-soft text-ok{% endif %}">{{ message }}</p>
     {% endfor %}
     {% block content %}{% endblock %}</main>
 
-  <footer class="bg-navy py-6 text-sm text-blue-100 print:hidden">
+  <footer class="border-t border-line bg-surface py-6 text-sm text-muted print:hidden">
     <div class="mx-auto max-w-[90rem] px-4">PCZONE: linh kiện, phụ kiện máy tính và thiết bị in. Bản demo, giá chỉ để minh họa.</div>
   </footer>
+  <script>
+    // Hearts work without this script too: the form then reloads the page.
+    // One request at a time: they all rewrite the same session.
+    let saving = Promise.resolve();
+    document.addEventListener("submit", (event) => {
+      const form = event.target.closest("form[data-favorite]");
+      if (!form) return;
+      event.preventDefault();
+      saving = saving.then(() => toggleFavorite(form)).catch(() => form.submit());
+    });
+    async function toggleFavorite(form) {
+      const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(response.status);
+      const { active, count } = await response.json();
+      form.querySelector("button").setAttribute("aria-pressed", active);
+      const badge = document.getElementById("favorite-count");
+      badge.textContent = count;
+      badge.hidden = !count;
+    }
+  </script>
 </body>
 </html>

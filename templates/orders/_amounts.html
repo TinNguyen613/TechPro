@@ -1,6 +1,6 @@
-<dl class="space-y-2 border-t border-slate-200 pt-4">
+<dl class="space-y-2 border-t border-line pt-4">
   <div class="flex justify-between"><dt>Tạm tính</dt><dd>{{ amounts.subtotal }}đ</dd></div>
-  {% if amounts.discount %}<div class="flex justify-between text-green-700"><dt>Giảm giá{% if code %} ({{ code.code }}){% endif %}</dt><dd>-{{ amounts.discount }}đ</dd></div>{% endif %}
+  {% if amounts.discount %}<div class="flex justify-between text-ok"><dt>Giảm giá{% if code %} ({{ code.code }}){% endif %}</dt><dd>-{{ amounts.discount }}đ</dd></div>{% endif %}
   <div class="flex justify-between"><dt>Phí vận chuyển</dt><dd>{{ amounts.shipping_fee }}đ</dd></div>
-  <div class="flex items-baseline justify-between border-t border-slate-200 pt-3 font-bold"><dt>Tổng cộng</dt><dd class="text-2xl text-red-600">{{ amounts.total }}đ</dd></div>
+  <div class="flex items-baseline justify-between border-t border-line pt-3 font-bold"><dt>Tổng cộng</dt><dd class="text-2xl text-price">{{ amounts.total }}đ</dd></div>
 </dl>

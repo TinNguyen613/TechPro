@@ -3,8 +3,10 @@
 import re
 import unicodedata
 
-from django.db.models import Case, Count, Exists, F, OuterRef, Q, Subquery, Value, When
+from django.db.models import Avg, Case, Count, Exists, F, OuterRef, Q, Subquery, Value, When
 from django.db.models.functions import Collate, Concat
+
+from reviews.models import Review
 
 from .models import Brand, Category, Product, ProductVariant
 
@@ -52,6 +54,12 @@ def list_products(
         .annotate(total=Count("pk"))
         .values("total")
     )
+    reviews = (
+        Review.objects.filter(product=OuterRef("pk"), is_visible=True)
+        .order_by()
+        .values("product")
+        .annotate(total=Count("pk"), average=Avg("rating"))
+    )
     # Join each product to its one offer. Fetching every field of the offer with its
     # own subquery made the database look for the same variant many times per product.
     products = (
@@ -63,6 +71,8 @@ def list_products(
             list_price=F("variants__list_price"),
             stock=F("variants__on_hand") - F("variants__reserved"),
             variant_count=Subquery(active_variants),
+            review_count=Subquery(reviews.values("total")),
+            review_average=Subquery(reviews.values("average")),
         )
         .annotate(
             discount_percent=(F("list_price") - F("sale_price")) * 100 / F("list_price"),

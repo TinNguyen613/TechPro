@@ -1,5 +1,5 @@
 <div class="{{ wide }}">
   <label for="{{ field.id_for_label }}" class="text-sm font-medium">{{ field.label }}</label>
   {{ field }}
-  {% for error in field.errors %}<p class="mt-1 text-sm text-red-700">{{ error }}</p>{% endfor %}
+  {% for error in field.errors %}<p class="mt-1 text-sm text-danger">{{ error }}</p>{% endfor %}
 </div>

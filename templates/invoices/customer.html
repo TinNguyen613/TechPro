@@ -1,31 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Hóa đơn GTGT đơn {{ order.code }} - PCZONE{% endblock %}
 {% block content %}
-<section class="mx-auto max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+<section class="mx-auto max-w-3xl space-y-6 rounded-2xl border border-line bg-surface p-5 sm:p-8">
   <div>
-    <h1 class="text-2xl font-bold text-navy">Hóa đơn GTGT</h1>
-    <p class="mt-1 text-slate-500">Đơn hàng <a href="{% url 'orders:detail' order.code %}" class="font-medium text-blue-700 hover:underline">{{ order.code }}</a>, tổng {{ order.total }}đ (đã gồm VAT)</p>
+    <h1 class="text-2xl font-bold text-ink">Hóa đơn GTGT</h1>
+    <p class="mt-1 text-muted">Đơn hàng <a href="{% url 'orders:detail' order.code %}" class="font-medium text-accent hover:underline">{{ order.code }}</a>, tổng {{ order.total }}đ (đã gồm VAT)</p>
   </div>
   {% if form %}
   <form method="post" class="space-y-5">
     {% csrf_token %}
     <p>Nhập thông tin ghi trên hóa đơn. Cửa hàng sẽ kiểm tra rồi phát hành.</p>
     <div class="grid gap-4 sm:grid-cols-2">{% include "invoices/_buyer_fields.html" %}</div>
-    <button class="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800">Yêu cầu xuất hóa đơn</button>
+    <button class="rounded-lg bg-accent px-5 py-2.5 font-semibold text-on-accent hover:bg-accent-hover">Yêu cầu xuất hóa đơn</button>
   </form>
   {% elif not published %}
-  <p class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-blue-900">Yêu cầu đã được ghi nhận cho <strong>{{ invoice.buyer }}</strong>. Hóa đơn sẽ hiện ở đây sau khi cửa hàng phát hành.</p>
+  <p class="rounded-lg border border-accent bg-accent-soft p-4 text-accent">Yêu cầu đã được ghi nhận cho <strong>{{ invoice.buyer }}</strong>. Hóa đơn sẽ hiện ở đây sau khi cửa hàng phát hành.</p>
   {% endif %}
   {% if published %}
-  <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200">
+  <ul class="divide-y divide-line rounded-xl border border-line">
     {% for document in published %}
     <li class="flex flex-wrap items-center justify-between gap-3 p-4">
-      <div><strong>{{ document.code }}</strong> <span class="text-sm text-slate-500">{{ document.get_kind_display }}, {{ document.get_status_display|lower }}</span><span class="block text-sm text-slate-500">Phát hành {{ document.issued_at|date:"d/m/Y" }}</span></div>
-      <div class="flex gap-4 font-medium text-blue-700"><a href="{% url 'invoices:customer_document' order.code document.code %}" class="hover:underline">Xem</a><a href="{% url 'invoices:customer_pdf' order.code document.code %}" class="hover:underline">Tải PDF</a></div>
+      <div><strong>{{ document.code }}</strong> <span class="text-sm text-muted">{{ document.get_kind_display }}, {{ document.get_status_display|lower }}</span><span class="block text-sm text-muted">Phát hành {{ document.issued_at|date:"d/m/Y" }}</span></div>
+      <div class="flex gap-4 font-medium text-accent"><a href="{% url 'invoices:customer_document' order.code document.code %}" class="hover:underline">Xem</a><a href="{% url 'invoices:customer_pdf' order.code document.code %}" class="hover:underline">Tải PDF</a></div>
     </li>
     {% endfor %}
   </ul>
   {% endif %}
-  <p class="text-sm text-slate-500">Bản demo: hóa đơn ở đây là chứng từ nội bộ, chưa phát hành qua hệ thống hóa đơn điện tử hợp pháp.</p>
+  <p class="text-sm text-muted">Bản demo: hóa đơn ở đây là chứng từ nội bộ, chưa phát hành qua hệ thống hóa đơn điện tử hợp pháp.</p>
 </section>
 {% endblock %}

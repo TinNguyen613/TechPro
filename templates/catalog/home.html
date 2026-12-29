@@ -1,53 +1,97 @@
 {% extends "base.html" %}
-{% load photos %}
-{% block content %}
-<section class="relative overflow-hidden rounded-2xl bg-navy text-white">
-  <img {% photo_src 'catalog/brand/banner.webp' %} alt="" width="772" height="248" class="absolute inset-y-0 right-0 hidden h-full w-3/5 object-cover [mask-image:linear-gradient(to_right,transparent,black_22%)] md:block">
-  <div class="relative p-6 sm:p-10 md:max-w-[55%] lg:py-12">
-    <h1 class="text-2xl leading-tight font-extrabold italic sm:text-4xl xl:text-5xl">Nâng cấp công nghệ<br><span class="text-sun">Tối ưu hiệu suất</span></h1>
-    <p class="mt-4 text-blue-100 lg:text-lg">Linh kiện PC, phụ kiện và thiết bị in ấn</p>
-    <a href="{% url 'catalog:product_list' %}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-sun px-6 py-3 font-bold text-navy hover:bg-yellow-300">Khám phá sản phẩm {% include "_icon.html" with name="right" %}</a>
+{% load photos static %}
+{% block hero %}
+<section class="hero-lines relative overflow-hidden border-b border-line" aria-roledescription="băng chuyền" aria-label="Giới thiệu">
+  <div id="slides" class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" tabindex="0">
+    <article class="w-full shrink-0 snap-start">
+      <div class="mx-auto grid max-w-[90rem] items-center gap-x-6 px-4 lg:min-h-[23rem] md:grid-cols-[1.35fr_1fr] xl:grid-cols-[11rem_1.25fr_1fr_11rem]">
+        <p class="hidden font-display text-xl leading-relaxed font-bold tracking-[0.25em] text-ink uppercase xl:block"><b class="block text-3xl tracking-normal text-accent">PCZONE</b>Build<br>your<br>dream PC</p>
+        <img src="{% static 'catalog/brand/hero.webp' %}" alt="Bộ PC gaming với đèn xanh" width="1220" height="722" class="mx-auto max-h-56 w-auto object-contain [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_14%,black_88%,transparent),linear-gradient(to_bottom,black_88%,transparent)] sm:max-h-72 lg:max-h-[23rem]">
+        <div class="py-6">
+          <p class="inline-block rounded-md border border-accent px-3 py-1 text-xs font-bold tracking-widest text-accent uppercase">PC Gaming &bull; Workstation</p>
+          <h1 class="mt-3 font-display text-4xl leading-tight font-extrabold text-ink italic sm:text-5xl">Hiệu năng<br><span class="whitespace-nowrap text-accent">vượt giới hạn</span></h1>
+          <p class="mt-3 max-w-md text-body sm:text-lg">Trang bị linh kiện chính hãng, công nghệ tiên tiến để bạn chinh phục mọi thử thách.</p>
+          <a href="{% url 'catalog:product_list' %}" class="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 font-bold text-on-accent hover:bg-accent-hover">Khám phá sản phẩm {% include "_icon.html" with name="right" %}</a>
+        </div>
+        <ul class="hidden space-y-6 text-sm text-ink xl:block">
+          <li class="flex items-center gap-3"><span class="text-accent">{% include "_icon.html" with name="bolt" size="size-8" %}</span>Hiệu suất mạnh mẽ</li>
+          <li class="flex items-center gap-3"><span class="text-accent">{% include "_icon.html" with name="shield" size="size-8" %}</span>Chính hãng 100%</li>
+          <li class="flex items-center gap-3"><span class="text-accent">{% include "_icon.html" with name="phu-kien" size="size-8" %}</span>Hỗ trợ 24/7</li>
+        </ul>
+      </div>
+    </article>
+    <article class="w-full shrink-0 snap-start">
+      <div class="mx-auto grid max-w-[90rem] items-center gap-8 px-4 py-6 sm:px-10 lg:min-h-[23rem] md:grid-cols-2">
+        <div>
+          <p class="inline-block rounded-md border border-accent px-3 py-1 text-xs font-bold tracking-widest text-accent uppercase">Lắp ráp PC</p>
+          <h2 class="mt-3 font-display text-4xl leading-tight font-extrabold text-ink italic sm:text-5xl">Tự chọn linh kiện<br><span class="text-accent">không lo sai lệch</span></h2>
+          <p class="mt-3 max-w-md text-body sm:text-lg">Kiểm tra tương thích ngay khi chọn, báo rõ lý do nếu có lỗi.</p>
+          <a href="{% url 'pcbuild:builder' %}" class="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 font-bold text-on-accent hover:bg-accent-hover">Lắp ráp ngay {% include "_icon.html" with name="right" %}</a>
+        </div>
+        <div class="grid grid-cols-3 gap-3 sm:gap-5">
+          {% for path in builder_photos %}<div class="photo p-2 ring-1 ring-accent sm:p-4"><img {% photo_src path %} alt="" width="800" height="800" class="aspect-square w-full object-contain mix-blend-multiply"></div>{% endfor %}
+        </div>
+      </div>
+    </article>
+    <article class="w-full shrink-0 snap-start">
+      <div class="mx-auto grid max-w-[90rem] items-center gap-8 px-4 py-6 sm:px-10 lg:min-h-[23rem] md:grid-cols-2">
+        <div>
+          <p class="inline-block rounded-md border border-accent px-3 py-1 text-xs font-bold tracking-widest text-accent uppercase">Thiết bị in ấn</p>
+          <h2 class="mt-3 font-display text-4xl leading-tight font-extrabold text-ink italic sm:text-5xl">In nhanh, in nét<br><span class="text-accent">cho nhà và văn phòng</span></h2>
+          <p class="mt-3 max-w-md text-body sm:text-lg">Máy in laser, máy in phun màu và mực in đi kèm.</p>
+          <a href="{% url 'catalog:product_list' %}?category=thiet-bi-in" class="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 font-bold text-on-accent hover:bg-accent-hover">Xem máy in {% include "_icon.html" with name="right" %}</a>
+        </div>
+        <div class="grid grid-cols-3 gap-3 sm:gap-5">
+          {% for path in printer_photos %}<div class="photo p-2 ring-1 ring-accent sm:p-4"><img {% photo_src path %} alt="" width="800" height="800" class="aspect-square w-full object-contain mix-blend-multiply"></div>{% endfor %}
+        </div>
+      </div>
+    </article>
+  </div>
+  <div class="mx-auto flex max-w-[90rem] items-center justify-end gap-3 px-4 pb-4 lg:absolute lg:inset-x-0 lg:bottom-0">
+    <span class="text-sm text-muted"><b id="slide-number" class="text-ink">01</b> / 03</span>
+    <button type="button" data-slide="-1" aria-label="Trước" class="grid size-10 rotate-180 place-items-center rounded-full border border-line bg-surface hover:border-accent hover:text-accent">{% include "_icon.html" with name="right" %}</button>
+    <button type="button" data-slide="1" aria-label="Sau" class="grid size-10 place-items-center rounded-full border border-line bg-surface hover:border-accent hover:text-accent">{% include "_icon.html" with name="right" %}</button>
   </div>
 </section>
-
-<ul class="mt-4 grid gap-4 rounded-2xl bg-blue-50 px-6 py-4 sm:grid-cols-2 lg:grid-cols-4">
-  <li class="flex items-center gap-4"><span class="text-blue-700">{% include "_icon.html" with name="shield" size="size-9" %}</span><span><strong class="block text-navy">Sản phẩm chính hãng</strong><span class="text-sm text-slate-600">Cam kết chất lượng</span></span></li>
-  <li class="flex items-center gap-4"><span class="text-blue-700">{% include "_icon.html" with name="medal" size="size-9" %}</span><span><strong class="block text-navy">Bảo hành rõ ràng</strong><span class="text-sm text-slate-600">An tâm sử dụng</span></span></li>
-  <li class="flex items-center gap-4"><span class="text-blue-700">{% include "_icon.html" with name="truck" size="size-9" %}</span><span><strong class="block text-navy">Giao hàng nhanh</strong><span class="text-sm text-slate-600">Toàn quốc</span></span></li>
-  <li class="flex items-center gap-4"><span class="text-blue-700">{% include "_icon.html" with name="phu-kien" size="size-9" %}</span><span><strong class="block text-navy">Hỗ trợ kỹ thuật</strong><span class="text-sm text-slate-600">Tận tâm, chuyên nghiệp</span></span></li>
+{% endblock %}
+{% block content %}
+<ul class="grid gap-4 rounded-2xl border border-line bg-surface px-6 py-4 sm:grid-cols-2 lg:grid-cols-4">
+  <li class="flex items-center gap-4"><span class="text-accent">{% include "_icon.html" with name="shield" size="size-10" %}</span><span><strong class="block text-ink">Sản phẩm chính hãng</strong><span class="text-sm text-muted">Cam kết chất lượng</span></span></li>
+  <li class="flex items-center gap-4"><span class="text-accent">{% include "_icon.html" with name="truck" size="size-10" %}</span><span><strong class="block text-ink">Giao hàng nhanh</strong><span class="text-sm text-muted">Toàn quốc</span></span></li>
+  <li class="flex items-center gap-4"><span class="text-accent">{% include "_icon.html" with name="medal" size="size-10" %}</span><span><strong class="block text-ink">Bảo hành rõ ràng</strong><span class="text-sm text-muted">An tâm sử dụng</span></span></li>
+  <li class="flex items-center gap-4"><span class="text-accent">{% include "_icon.html" with name="phu-kien" size="size-10" %}</span><span><strong class="block text-ink">Hỗ trợ kỹ thuật</strong><span class="text-sm text-muted">Tận tâm, chuyên nghiệp</span></span></li>
 </ul>
 
 <section class="mt-8">
   <div class="flex items-center justify-between gap-4">
-    <h2 class="border-l-4 border-blue-700 pl-3 text-xl font-bold text-navy">Danh mục nổi bật</h2>
-    <a href="{% url 'catalog:product_list' %}" class="text-sm font-medium text-blue-700 hover:underline">Xem tất cả &rarr;</a>
+    <h2 class="shop-title flex items-center gap-3 text-xl font-bold text-ink">Sản phẩm nổi bật</h2>
+    <a href="{% url 'catalog:product_list' %}" class="text-sm font-medium text-accent hover:underline">Xem tất cả &rarr;</a>
   </div>
+  <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    {% for product in deals %}{% include "catalog/_card.html" %}{% endfor %}
+  </div>
+</section>
+
+<section class="mt-8">
+  <h2 class="shop-title flex items-center gap-3 text-xl font-bold text-ink">Danh mục sản phẩm</h2>
   <div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-12 xl:gap-2">
     {% for root in nav_categories %}{% for child in root.children.all %}
-    <a href="{% url 'catalog:product_list' %}?category={{ child.slug }}" class="flex flex-col items-center rounded-xl border border-slate-200 bg-white p-2 text-center text-sm font-semibold hover:border-blue-400 hover:text-blue-700 hover:shadow">
-      <span class="grid h-24 w-full place-items-center [&_svg]:h-20">{% if child.image %}<img {% photo_src child.image %} alt="" width="320" height="320" class="h-24 w-full object-contain">{% else %}{% include "catalog/_art.html" with kind=child.slug %}{% endif %}</span>
+    <a href="{% url 'catalog:product_list' %}?category={{ child.slug }}" class="flex flex-col items-center rounded-xl border border-line bg-surface p-2 text-center text-sm font-semibold hover:border-accent hover:text-accent">
+      <span class="photo grid h-24 w-full place-items-center p-1 [&_svg]:h-20">{% if child.image %}<img {% photo_src child.image %} alt="" width="320" height="320" class="h-full w-full object-contain mix-blend-multiply">{% else %}{% include "catalog/_art.html" with kind=child.slug %}{% endif %}</span>
       <span class="mt-1 grid flex-1 place-items-center">{{ child.name }}</span>
     </a>
     {% endfor %}{% endfor %}
   </div>
 </section>
-
-<section class="mt-8">
-  <h2 class="border-l-4 border-blue-700 pl-3 text-xl font-bold text-navy">Sản phẩm nổi bật</h2>
-  <div class="mt-3 grid gap-4 xl:grid-cols-[1fr_24rem]">
-    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {% for product in deals %}{% include "catalog/_card.html" %}{% endfor %}
-    </div>
-    <aside class="relative min-h-72 overflow-hidden rounded-2xl bg-navy text-white">
-      <img {% photo_src 'catalog/brand/service.webp' %} alt="" width="222" height="240" class="absolute inset-y-0 right-0 h-full w-3/5 object-cover [mask-image:linear-gradient(to_right,transparent,black_30%)]">
-      <div class="relative flex h-full max-w-64 flex-col items-start p-6">
-        <h2 class="text-2xl leading-tight font-extrabold text-sun">Lắp ráp PC<br>theo ý bạn</h2>
-        <ul class="mt-4 space-y-2 text-sm">
-          {% for item in builder_points %}<li class="flex items-center gap-2"><span class="text-sun">{% include "_icon.html" with name="check" %}</span>{{ item }}</li>{% endfor %}
-        </ul>
-        <a href="{% url 'pcbuild:builder' %}" class="mt-auto rounded-xl bg-sun px-5 py-2.5 font-bold text-navy hover:bg-yellow-300">Lắp ráp ngay &rarr;</a>
-      </div>
-    </aside>
-  </div>
-</section>
+<script>
+  const slides = document.getElementById("slides");
+  const current = () => Math.round(slides.scrollLeft / slides.clientWidth);
+  document.querySelectorAll("[data-slide]").forEach((button) => button.addEventListener("click", () => {
+    const next = (current() + Number(button.dataset.slide) + slides.children.length) % slides.children.length;
+    slides.scrollTo({ left: next * slides.clientWidth, behavior: "smooth" });
+  }));
+  slides.addEventListener("scroll", () => {
+    document.getElementById("slide-number").textContent = "0" + (current() + 1);
+  });
+</script>
 {% endblock %}

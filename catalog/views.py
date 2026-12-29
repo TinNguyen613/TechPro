@@ -1,21 +1,27 @@
 """Views for the catalog app (no business logic here)."""
 
 from django.core.paginator import Paginator
-from django.http import Http404
-from django.shortcuts import get_object_or_404, render
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from cart.models import MAX_QUANTITY
+from orders.selectors import best_sellers
 from reviews.forms import ReviewForm
 from reviews.selectors import has_received, product_reviews, review_of
 
 from . import selectors
 from .forms import ProductFilterForm
-from .models import Product
+from .models import Product, find_photo
 from .specs import spec_rows
 
 PAGE_SIZE = 12
-HOME_DEALS = 4
-BUILDER_POINTS = ["Kiểm tra tương thích", "Báo rõ lý do lỗi", "Thêm cả bộ vào giỏ"]
+HOME_DEALS = 6
+FAVORITES_KEY = "favorites"
+MAX_FAVORITES = 100
+BUILDER_PHOTOS = ["amd-ryzen-5-5600", "msi-mag-b650-tomahawk-wifi", "asus-dual-rtx-4060-oc-8gb"]
+PRINTER_PHOTOS = ["hp-laserjet-m211dw", "epson-ecotank-l3250", "muc-epson-003"]
 
 # (label, price_min, price_max)
 PRICE_RANGES = [
@@ -30,8 +36,39 @@ def home(request):
     return render(
         request,
         "catalog/home.html",
-        {"deals": selectors.list_products()[:HOME_DEALS], "builder_points": BUILDER_POINTS},
+        {
+            "deals": selectors.list_products()[:HOME_DEALS],
+            "best_seller_ids": best_sellers(),
+            "builder_photos": [find_photo("products", slug) for slug in BUILDER_PHOTOS],
+            "printer_photos": [find_photo("products", slug) for slug in PRINTER_PHOTOS],
+        },
     )
+
+
+def favorites(request):
+    saved = request.session.get(FAVORITES_KEY, [])
+    return render(
+        request, "catalog/favorites.html", {"products": selectors.list_products().filter(pk__in=saved)}
+    )
+
+
+@require_POST
+def toggle_favorite(request, slug):
+    """Remember or forget a product. Kept in the session, so no account is needed."""
+    product = get_object_or_404(Product, slug=slug, is_active=True)
+    saved = request.session.get(FAVORITES_KEY, [])
+    active = product.pk not in saved
+    if active:
+        saved = [*saved, product.pk][-MAX_FAVORITES:]
+    else:
+        saved = [pk for pk in saved if pk != product.pk]
+    request.session[FAVORITES_KEY] = saved
+    if request.headers.get("Accept") == "application/json":
+        return JsonResponse({"active": active, "count": len(saved)})
+    url = request.POST.get("next", "")
+    if url_has_allowed_host_and_scheme(url, allowed_hosts={request.get_host()}):
+        return redirect(url)
+    return redirect("catalog:favorites")
 
 
 def product_list(request):

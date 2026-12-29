@@ -54,6 +54,17 @@ def timeline(order):
     return [(status.label, times.get(status)) for status in STEPS]
 
 
+def best_sellers(limit=10):
+    """Ids of the products sold most, cancelled orders left out."""
+    return set(
+        OrderItem.objects.exclude(order__status=Order.Status.CANCELLED)
+        .values("variant__product")
+        .annotate(sold=Sum("quantity"))
+        .order_by("-sold", "variant__product")
+        .values_list("variant__product", flat=True)[:limit]
+    )
+
+
 def dashboard(today=None):
     """Figures for the last 7 days, compared with the 7 days before.
 

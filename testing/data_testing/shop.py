@@ -65,7 +65,7 @@ class Shop:
 
 def _card(match):
     body = match["body"]
-    price = re.search(r"text-red-600\">([\d.]+)đ<", body)[1]
+    price = re.search(r"text-price\">([\d.]+)đ<", body)[1]
     listed = re.search(r"<s [^>]*>([\d.]+)đ</s>", body)
     count = re.search(r"<span>(\d+) phiên bản</span>", body)
     number = lambda text: int(text.replace(".", ""))  # noqa: E731

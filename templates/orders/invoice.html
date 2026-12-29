@@ -2,31 +2,31 @@
 {% load photos %}{% block title %}Hóa đơn {{ order.code }} - PCZONE{% endblock %}
 {% block content %}
 <div class="mx-auto mb-4 flex max-w-3xl items-center justify-between print:hidden">
-  <a href="{% url 'orders:detail' order.code %}" class="font-medium text-blue-700 hover:underline">Quay lại đơn hàng</a>
-  <button type="button" onclick="window.print()" class="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800">In hóa đơn</button>
+  <a href="{% url 'orders:detail' order.code %}" class="font-medium text-accent hover:underline">Quay lại đơn hàng</a>
+  <button type="button" onclick="window.print()" class="rounded-lg bg-accent px-5 py-2.5 font-semibold text-on-accent hover:bg-accent-hover">In hóa đơn</button>
 </div>
-<article class="mx-auto max-w-3xl border border-slate-200 bg-white p-6 sm:p-10 print:border-0 print:p-0">
-  <header class="flex flex-wrap justify-between gap-4 border-b border-slate-300 pb-5">
-    <div><img {% photo_src 'catalog/brand/logo.webp' %} alt="PCZONE" width="640" height="142" class="h-10 w-auto"><p class="text-sm text-slate-500">Linh kiện, phụ kiện máy tính và thiết bị in</p></div>
+<article class="paper mx-auto max-w-3xl border border-line bg-surface p-6 sm:p-10 print:border-0 print:p-0">
+  <header class="flex flex-wrap justify-between gap-4 border-b border-line pb-5">
+    <div><img {% photo_src 'catalog/brand/logo.webp' %} alt="PCZONE" width="640" height="142" class="h-10 w-auto"><p class="text-sm text-muted">Linh kiện, phụ kiện máy tính và thiết bị in</p></div>
     <div class="sm:text-right"><h1 class="text-xl font-bold">HÓA ĐƠN BÁN HÀNG</h1><p>Mã đơn: {{ order.code }}</p><p>Ngày đặt: {{ order.created_at|date:"d/m/Y" }}</p></div>
   </header>
   <dl class="mt-5 space-y-1">
-    <div><dt class="inline text-slate-500">Khách hàng:</dt> <dd class="inline font-medium">{{ order.full_name }}</dd></div>
-    <div><dt class="inline text-slate-500">Điện thoại:</dt> <dd class="inline">{{ order.phone }}</dd></div>
-    <div><dt class="inline text-slate-500">Địa chỉ:</dt> <dd class="inline break-words">{{ order.address }} ({{ order.get_region_display }})</dd></div>
-    <div><dt class="inline text-slate-500">Thanh toán:</dt> <dd class="inline">{{ order.get_payment_method_display }}, {{ order.get_payment_status_display|lower }}</dd></div>
+    <div><dt class="inline text-muted">Khách hàng:</dt> <dd class="inline font-medium">{{ order.full_name }}</dd></div>
+    <div><dt class="inline text-muted">Điện thoại:</dt> <dd class="inline">{{ order.phone }}</dd></div>
+    <div><dt class="inline text-muted">Địa chỉ:</dt> <dd class="inline break-words">{{ order.address }} ({{ order.get_region_display }})</dd></div>
+    <div><dt class="inline text-muted">Thanh toán:</dt> <dd class="inline">{{ order.get_payment_method_display }}, {{ order.get_payment_status_display|lower }}</dd></div>
   </dl>
   <div class="mt-6 overflow-x-auto">
     <table class="w-full text-left text-sm">
-      <thead class="border-y border-slate-300"><tr><th class="py-2 pr-3">STT</th><th class="py-2 pr-3">Sản phẩm</th><th class="py-2 pr-3 text-right">Đơn giá</th><th class="py-2 pr-3 text-right">SL</th><th class="py-2 text-right">Thành tiền</th></tr></thead>
+      <thead class="border-y border-line"><tr><th class="py-2 pr-3">STT</th><th class="py-2 pr-3">Sản phẩm</th><th class="py-2 pr-3 text-right">Đơn giá</th><th class="py-2 pr-3 text-right">SL</th><th class="py-2 text-right">Thành tiền</th></tr></thead>
       <tbody>
         {% for item in order.items.all %}
-        <tr class="border-b border-slate-200 align-top"><td class="py-2 pr-3">{{ forloop.counter }}</td><td class="py-2 pr-3">{{ item.product_name }}<span class="block text-slate-500">{{ item.variant_name }} - {{ item.sku }}</span></td><td class="py-2 pr-3 text-right whitespace-nowrap">{{ item.unit_price }}đ</td><td class="py-2 pr-3 text-right">{{ item.quantity }}</td><td class="py-2 text-right whitespace-nowrap">{{ item.line_total }}đ</td></tr>
+        <tr class="border-b border-line align-top"><td class="py-2 pr-3">{{ forloop.counter }}</td><td class="py-2 pr-3">{{ item.product_name }}<span class="block text-muted">{{ item.variant_name }} - {{ item.sku }}</span></td><td class="py-2 pr-3 text-right whitespace-nowrap">{{ item.unit_price }}đ</td><td class="py-2 pr-3 text-right">{{ item.quantity }}</td><td class="py-2 text-right whitespace-nowrap">{{ item.line_total }}đ</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
   <div class="mt-5 ml-auto max-w-sm">{% include "orders/_amounts.html" with amounts=order code=order.discount_code %}</div>
-  <p class="mt-8 border-t border-slate-200 pt-4 text-sm text-slate-500">Phiếu bán hàng của bản demo, không phải hóa đơn giá trị gia tăng.</p>
+  <p class="mt-8 border-t border-line pt-4 text-sm text-muted">Phiếu bán hàng của bản demo, không phải hóa đơn giá trị gia tăng.</p>
 </article>
 {% endblock %}

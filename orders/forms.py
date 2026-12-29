@@ -5,8 +5,8 @@ from django import forms
 from .models import Order
 
 INPUT_CLASS = (
-    "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2.5 "
-    "aria-invalid:border-red-500"
+    "mt-1 block w-full rounded-lg border border-line bg-field px-3 py-2.5 "
+    "aria-invalid:border-danger"
 )
 
 
