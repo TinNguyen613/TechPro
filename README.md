@@ -1,1 +1,142 @@
-# TechPro
+# Techpro (bản demo)
+
+Web bán linh kiện, phụ kiện máy tính và thiết bị in, có trang lắp ráp PC kiểm tra tương thích.
+Django 5.2, Django Template + Tailwind (CDN), PostgreSQL 16 chạy bằng Docker.
+
+Kịch bản trình bày 7 phút: [DEMO.md](DEMO.md).
+
+## Cài đặt lần đầu (Windows, PowerShell)
+
+Cần Python 3.12 trở lên và Docker Desktop đang mở. Đặt dự án ở đường dẫn ngắn, ví dụ `D:\techpro`,
+vì đường dẫn quá dài có thể làm `pip` cài lỗi trên Windows.
+
+```powershell
+python -m venv .venv
+```
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+```powershell
+pip install -r requirements.txt
+```
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Nếu PowerShell chặn `Activate.ps1`, chạy `Set-ExecutionPolicy -Scope Process RemoteSigned` rồi thử lại.
+
+## Chạy
+
+```powershell
+docker compose up -d --wait
+```
+
+```powershell
+python manage.py migrate
+```
+
+```powershell
+python manage.py seed_demo
+```
+
+```powershell
+python manage.py runserver
+```
+
+- Trang bán hàng: http://127.0.0.1:8000/
+- Trang quản trị: http://127.0.0.1:8000/admin/ (admin / admin123, chỉ dùng cho demo)
+- Khách hàng mẫu: khach@example.com / khach12345, có sẵn 3 đơn. Muốn dùng khách và admin cùng lúc thì mở ở hai trình duyệt (hoặc một cửa sổ thường, một cửa sổ ẩn danh), vì mỗi trình duyệt chỉ giữ một phiên đăng nhập.
+
+## Kiểm tra
+
+```powershell
+python manage.py check
+```
+
+```powershell
+python manage.py test
+```
+
+## Đưa dữ liệu về ban đầu
+
+`python manage.py seed_demo` đặt lại giá, tồn kho, mã giảm giá và mật khẩu admin, rồi thêm đơn mẫu cho 14 ngày gần nhất nếu còn thiếu; tài khoản khách mẫu và đánh giá mẫu cũng về ban đầu. Đơn hàng và phiếu nhập cũ được giữ nguyên.
+
+Muốn xóa sạch cả đơn hàng, chạy lệnh dưới đây rồi làm lại phần "Chạy". Lệnh này xóa toàn bộ dữ liệu của bản demo.
+
+```powershell
+docker compose down -v
+```
+
+## Khi gặp lỗi
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Docker báo cổng 5432 đã được dùng | Đổi `POSTGRES_PORT` trong `.env` (ví dụ 5434), chạy lại `docker compose up -d --wait` |
+| `connection refused` khi migrate hoặc mở trang | Mở Docker Desktop, chạy lại `docker compose up -d --wait` |
+| Trang hiện chữ thô, không có màu | Máy mất mạng nên không tải được Tailwind từ CDN |
+| Cổng 8000 đã được dùng | `python manage.py runserver 8001` |
+
+## Cấu trúc
+
+| Thư mục | Nội dung |
+|---|---|
+| `catalog` | Danh mục, hãng, sản phẩm, phiên bản, tìm kiếm, lệnh `seed_demo` |
+| `cart` | Giỏ hàng theo session |
+| `orders` | Đặt hàng, trạng thái, VNPay giả lập, tra cứu, `pricing.calculate` |
+| `pcbuild` | Lắp ráp PC và các luật tương thích |
+| `inventory` | Nhà cung cấp, phiếu nhập kho |
+| `accounts` | Đăng ký, đăng nhập, lịch sử đơn hàng |
+| `reviews` | Đánh giá sản phẩm |
+
+Dashboard là trang chủ admin: số liệu ở `orders/selectors.py`, tọa độ biểu đồ ở `orders/charts.py`, giao diện ở `templates/admin/dashboard.html`.
+
+Trong mỗi app, `services.py` chứa mọi thao tác ghi, `selectors.py` chỉ đọc, `views.py` chỉ nhận và trả dữ liệu.
+
+## Quy ước đã chọn
+
+**Dữ liệu và giao diện**
+- Tên hiển thị là "Techpro". Giá trong dữ liệu demo chỉ để minh họa.
+- Ảnh sản phẩm nằm ở `catalog/static/catalog/products/`, đặt tên theo slug (ví dụ `logitech-g413.webp`; nhận cả `.jpg`, `.png`). Chép file vào là web tự dùng; sản phẩm chưa có ảnh hiện hình minh họa SVG theo danh mục.
+- Ảnh lấy từ website của hãng và nhà bán lẻ, chỉ dùng cho demo và báo cáo; cần xin phép trước khi đưa web lên công khai.
+- Thẻ sản phẩm hiện phiên bản rẻ nhất còn hàng trong khoảng giá đang lọc.
+- Sản phẩm, phiên bản, đơn hàng và mã giảm giá không xóa được trong admin; ngừng bán bằng cách bỏ chọn "đang bán".
+
+**Giỏ hàng và giá**
+- Phí vận chuyển cố định: Miền Bắc 40.000đ, Miền Trung 25.000đ (mặc định), Miền Nam 35.000đ.
+- Mỗi giỏ dùng một mã giảm giá; mã giảm trên tạm tính, không giảm phí vận chuyển.
+- Thêm vào giỏ chỉ kiểm tra tồn, chưa giữ hàng; tồn chỉ bị trừ khi đặt hàng.
+- Giỏ lưu trong CSDL, session chỉ giữ mã giỏ, nhờ vậy ràng buộc số lượng 1..99 nằm ở CSDL.
+
+**Tài khoản khách hàng**
+- Khách vẫn mua được không cần tài khoản. Đăng nhập thì đơn được lưu vào lịch sử và form thanh toán điền sẵn theo đơn gần nhất.
+- Đơn mua khi chưa đăng nhập không tự gộp vào tài khoản dù trùng email, vì email chưa được xác minh; dùng trang tra cứu để xem.
+- Đăng nhập giữ nguyên giỏ hàng, đăng xuất thì xóa giỏ. Chưa có quên mật khẩu vì bản demo không gửi email.
+
+**Đánh giá sản phẩm**
+- Chỉ khách đăng nhập và đã nhận sản phẩm mới được đánh giá; mỗi khách một đánh giá cho mỗi sản phẩm, gửi lại là sửa.
+- Đánh giá của "Khách demo" là dữ liệu mẫu do `seed_demo` tạo, không gắn với đơn hàng. Admin chỉ ẩn được đánh giá, không sửa hay xóa.
+
+**Dashboard**
+- Tính 7 ngày gần nhất, kể cả hôm nay, so với 7 ngày trước đó. Không tính đơn đã hủy.
+- Doanh thu là tổng tiền (gồm phí vận chuyển) của đơn đã thanh toán, tính theo ngày đặt. Khách hàng đếm theo email.
+- Đơn mẫu có mã bắt đầu bằng `DEMO`, là số liệu giả để biểu đồ có dữ liệu; chúng không trừ tồn kho.
+
+**Nhập kho**
+- Lưu phiếu nhập là cộng tồn ngay. Phiếu đã lưu chỉ xem được, không sửa và không xóa.
+- Giá nhập chỉ lưu trên phiếu, không làm đổi giá bán. Chưa tính lãi và giá vốn.
+
+**Đơn hàng**
+- Đơn chỉ hủy được khi đang chờ xác nhận hoặc đã xác nhận; hủy thì hoàn kho.
+- Chuyển khoản là giả lập: khách thấy số tài khoản mẫu, admin chọn đơn rồi chạy thao tác "Xác nhận đã nhận tiền chuyển khoản".
+- Ngày dự kiến giao tính từ ngày đặt: Miền Trung 1-2 ngày, Miền Nam 2-4, Miền Bắc 3-5. Chỉ hiện khi đơn không còn chờ thanh toán.
+- Trang in là phiếu bán hàng, không phải hóa đơn giá trị gia tăng.
+- Đơn VNPay hoặc chuyển khoản chưa thanh toán thì admin chỉ hủy được, không xác nhận được. Thanh toán thất bại có thể thử lại.
+- Đơn COD tự chuyển sang "Đã thanh toán" khi giao xong. Hủy đơn đã trả trước không có bước hoàn tiền.
+- Trang đơn hàng chỉ mở được khi đăng nhập đúng tài khoản đã đặt, hoặc từ trình duyệt đã đặt đơn hoặc đã tra cứu đúng mã đơn kèm số điện thoại/email.
+
+**Lắp ráp PC**
+- Cần chọn đủ 7 linh kiện, mỗi loại một món. Còn lỗi tương thích hoặc hết hàng thì chưa thêm vào giỏ được.
+- Công suất nguồn tối thiểu = (TDP CPU + TDP GPU) x 1,3 + 100 W. Linh kiện thiếu thông số được báo là chưa đạt.

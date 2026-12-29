@@ -1,0 +1,116 @@
+{% extends "admin/index.html" %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .dash { --series-1: #257de0; --good: #006c10; --bad: #b3261e; margin-bottom: 32px; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .dash { --series-1: #338ced; --good: #5fd170; --bad: #ff8a80; } }
+  :root[data-theme="dark"] .dash { --series-1: #338ced; --good: #5fd170; --bad: #ff8a80; }
+  /* The admin keeps its home page narrow, with recent actions on the right. */
+  .dashboard #content { width: auto; }
+  @media (min-width: 1025px) { .dash { margin-right: -300px; } }
+  .dash-row { display: grid; gap: 16px; margin-bottom: 16px; }
+  .dash-tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .dash-charts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .dash-card { border: 1px solid var(--hairline-color); border-radius: 8px; padding: 16px; background: var(--body-bg); min-width: 0; }
+  .dash-card h2 { margin: 0; padding: 0; background: none; color: var(--body-fg); font-size: 1rem; font-weight: 600; text-transform: none; }
+  .dash-note { color: var(--body-quiet-color); font-size: .8125rem; margin: 2px 0 0; padding: 0; }
+  .dash-value { font-size: 1.625rem; font-weight: 600; margin: 6px 0 2px; padding: 0; white-space: nowrap; }
+  .dash-up { color: var(--good); } .dash-down { color: var(--bad); }
+  .dash-plot { position: relative; margin-top: 12px; }
+  .dash-plot svg { display: block; width: 100%; height: auto; }
+  .dash-plot text { fill: var(--body-quiet-color); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .dash-day .cursor { stroke: var(--body-quiet-color); visibility: hidden; }
+  .dash-day:hover .cursor, .dash-day:focus .cursor { visibility: visible; }
+  .dash-day { outline: none; }
+  .dash-tip { position: absolute; top: 0; transform: translateX(-50%); padding: 6px 10px; border-radius: 6px; background: var(--body-fg); color: var(--body-bg); font-size: .8125rem; white-space: nowrap; pointer-events: none; }
+  .dash-bars { list-style: none; margin: 14px 0 0; padding: 0; }
+  .dash-bars li { list-style: none; display: grid; grid-template-columns: 7.5rem 1fr 3rem; gap: 8px; align-items: center; padding: 6px 0; }
+  .dash-bars .bar { display: block; height: 16px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--series-1); }
+  .dash-bars .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .dash details { margin-top: 12px; } .dash details table { margin-top: 8px; width: 100%; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if dashboard %}
+<div class="dash">
+  <div class="dash-row dash-tiles">
+    {% for tile in dashboard.tiles %}
+    <div class="dash-card">
+      <h2>{{ tile.label }}</h2>
+      <p class="dash-value">{{ tile.value }}{{ tile.unit }}</p>
+      <p class="dash-note">{% if tile.change is None %}7 ngày qua{% else %}<strong class="{% if tile.change < 0 %}dash-down{% else %}dash-up{% endif %}">{% if tile.change < 0 %}▼ {{ tile.change }}{% elif tile.change > 0 %}▲ +{{ tile.change }}{% else %}0{% endif %}%</strong> so với 7 ngày trước{% endif %}</p>
+    </div>
+    {% endfor %}
+    <div class="dash-card">
+      <h2>Sản phẩm đang bán</h2>
+      <p class="dash-value">{{ dashboard.active_products }}</p>
+      <p class="dash-note">{{ dashboard.sold_out_variants }} phiên bản hết hàng</p>
+    </div>
+  </div>
+
+  <div class="dash-row dash-charts">
+    <section class="dash-card">
+      <h2>Doanh thu 7 ngày gần nhất</h2>
+      <p class="dash-note">Triệu đồng, đơn đã thanh toán, theo ngày đặt</p>
+      {% with chart=dashboard.chart %}
+      <div class="dash-plot">
+        <svg viewBox="0 0 640 240" role="group" aria-label="Biểu đồ đường doanh thu 7 ngày gần nhất">
+          {% for tick in chart.ticks %}
+          <line x1="64" x2="620" y1="{{ tick.y }}" y2="{{ tick.y }}" stroke="var(--hairline-color)"/>
+          <text x="54" y="{{ tick.y }}" dy="4" text-anchor="end">{{ tick.label }}</text>
+          {% endfor %}
+          <path d="{{ chart.area }}" fill="var(--series-1)" opacity=".1"/>
+          <path d="{{ chart.line }}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          {% for mark in chart.marks %}
+          <g class="dash-day" tabindex="0" role="img" aria-label="{{ mark.date|date:'d/m' }}: {{ mark.amount }}đ" data-x="{{ mark.x }}">
+            <line class="cursor" x1="{{ mark.x }}" x2="{{ mark.x }}" y1="16" y2="206"/>
+            <circle cx="{{ mark.x }}" cy="{{ mark.y }}" r="4" fill="var(--series-1)" stroke="var(--body-bg)" stroke-width="2"/>
+            <text x="{{ mark.x }}" y="228" text-anchor="middle">{{ mark.date|date:"d/m" }}</text>
+            <rect x="{{ mark.band_x }}" y="0" width="{{ chart.band_width }}" height="240" fill="transparent"/>
+          </g>
+          {% endfor %}
+        </svg>
+        <div class="dash-tip" hidden></div>
+      </div>
+      <details><summary>Xem dạng bảng</summary>
+        <table><thead><tr><th>Ngày</th><th>Doanh thu</th></tr></thead><tbody>{% for mark in chart.marks %}<tr><td>{{ mark.date|date:"d/m/Y" }}</td><td>{{ mark.amount }}đ</td></tr>{% endfor %}</tbody></table>
+      </details>
+      {% endwith %}
+    </section>
+
+    <section class="dash-card">
+      <h2>Danh mục bán chạy</h2>
+      <p class="dash-note">Tỷ lệ số lượng bán trong 7 ngày qua</p>
+      {% if dashboard.categories %}
+      <ul class="dash-bars">
+        {% for row in dashboard.categories %}
+        <li title="{{ row.name }}: {{ row.units }} sản phẩm"><span>{{ row.name }}</span><span><span class="bar" style="width: {{ row.width }}%"></span></span><span class="num">{{ row.percent }}%</span></li>
+        {% endfor %}
+      </ul>
+      <details><summary>Xem dạng bảng</summary>
+        <table><thead><tr><th>Danh mục</th><th>Số lượng</th></tr></thead><tbody>{% for row in dashboard.categories %}<tr><td>{{ row.name }}</td><td>{{ row.units }}</td></tr>{% endfor %}</tbody></table>
+      </details>
+      {% else %}<p>Chưa có đơn hàng nào trong 7 ngày qua.</p>{% endif %}
+    </section>
+  </div>
+</div>
+<script>
+  for (const day of document.querySelectorAll(".dash-day")) {
+    const tip = document.querySelector(".dash-tip");
+    const show = () => {
+      tip.textContent = day.getAttribute("aria-label");
+      // Keep the tooltip inside the card at the first and last day.
+      tip.style.left = Math.min(Math.max(day.dataset.x / 6.4, 14), 86) + "%";
+      tip.hidden = false;
+    };
+    const hide = () => { tip.hidden = true; };
+    day.addEventListener("pointerenter", show);
+    day.addEventListener("pointerleave", hide);
+    day.addEventListener("focus", show);
+    day.addEventListener("blur", hide);
+  }
+</script>
+{% endif %}
+{{ block.super }}
+{% endblock %}

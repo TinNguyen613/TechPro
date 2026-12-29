@@ -1,0 +1,32 @@
+{# Illustration for a category slug; keeps the demo independent of external images. #}
+<svg viewBox="0 0 120 90" class="h-32 w-full" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+{% if kind == "cpu" %}
+  <path d="M42 12v8M54 12v8M66 12v8M78 12v8M42 70v8M54 70v8M66 70v8M78 70v8M27 27h8M27 39h8M27 51h8M27 63h8M85 27h8M85 39h8M85 51h8M85 63h8" stroke="#ca8a04" stroke-width="4"/>
+  <rect x="34" y="19" width="52" height="52" rx="4" fill="#1e3a5f"/><rect x="43" y="28" width="34" height="34" rx="3" fill="#cbd5e1"/><path d="M50 40h20M50 48h13" stroke="#64748b" stroke-width="3"/>
+{% elif kind == "mainboard" %}
+  <rect x="25" y="8" width="70" height="74" rx="4" fill="#0f3d3e"/><rect x="38" y="19" width="24" height="24" rx="2" fill="#cbd5e1"/><path d="M72 17v30M78 17v30M84 17v30" stroke="#60a5fa" stroke-width="3"/><path d="M34 55h44M34 66h44" stroke="#f1f5f9" stroke-width="4"/><rect x="84" y="56" width="7" height="14" fill="#facc15"/><path d="M31 17v26" stroke="#94a3b8" stroke-width="5"/>
+{% elif kind == "ram" %}
+  <g transform="rotate(-10 60 45)"><rect x="12" y="29" width="96" height="30" rx="3" fill="#1e293b"/><path d="M12 36l20-7h50l26 9" stroke="#3b82f6" stroke-width="4"/><path d="M20 46h18M46 46h18M72 46h18" stroke="#64748b" stroke-width="7"/><path d="M16 62h42M64 62h40" stroke="#eab308" stroke-width="5" stroke-linecap="butt"/></g>
+{% elif kind == "ssd" %}
+  <g transform="rotate(-14 60 45)"><rect x="12" y="31" width="96" height="28" rx="3" fill="#0f172a"/><rect x="24" y="36" width="22" height="18" rx="2" fill="#475569"/><rect x="51" y="36" width="22" height="18" rx="2" fill="#475569"/><rect x="79" y="39" width="12" height="12" rx="2" fill="#3b82f6"/><path d="M101 33v24" stroke="#eab308" stroke-width="5" stroke-linecap="butt"/></g>
+{% elif kind == "gpu" %}
+  <path d="M10 18v56" stroke="#94a3b8" stroke-width="5"/><rect x="13" y="22" width="97" height="42" rx="6" fill="#1e293b"/><path d="M28 68h52" stroke="#eab308" stroke-width="5" stroke-linecap="butt"/>
+  <circle cx="38" cy="43" r="16" fill="#334155" stroke="#60a5fa" stroke-width="2"/><circle cx="82" cy="43" r="16" fill="#334155" stroke="#60a5fa" stroke-width="2"/><path d="M38 30v26M25 43h26M29 34l18 18M47 34L29 52M82 30v26M69 43h26M73 34l18 18M91 34L73 52" stroke="#94a3b8" stroke-width="3"/><circle cx="38" cy="43" r="5" fill="#0f172a"/><circle cx="82" cy="43" r="5" fill="#0f172a"/>
+{% elif kind == "psu" %}
+  <rect x="20" y="17" width="80" height="58" rx="5" fill="#1e293b"/><circle cx="50" cy="46" r="22" fill="#334155" stroke="#94a3b8" stroke-width="2"/><circle cx="50" cy="46" r="14" stroke="#64748b" stroke-width="2"/><path d="M50 24v44M28 46h44" stroke="#64748b" stroke-width="2"/><path d="M88 31l-7 14h9l-6 15" stroke="#facc15" stroke-width="4"/>
+{% elif kind == "case" %}
+  <rect x="33" y="5" width="54" height="77" rx="5" fill="#1e293b"/><rect x="38" y="11" width="35" height="65" rx="2" fill="#334155"/><circle cx="55" cy="27" r="10" stroke="#38bdf8" stroke-width="3"/><circle cx="55" cy="54" r="10" stroke="#a78bfa" stroke-width="3"/><path d="M80 15v4M80 27v40" stroke="#94a3b8" stroke-width="3"/><path d="M40 85h8M72 85h8" stroke="#0f172a" stroke-width="4"/>
+{% elif kind == "chuot" %}
+  <path d="M60 14C60 4 72 8 80 3" stroke="#64748b" stroke-width="3"/><rect x="39" y="14" width="42" height="68" rx="21" fill="#1e293b"/><path d="M60 15v25M39 41c14 5 28 5 42 0" stroke="#64748b" stroke-width="2"/><rect x="56.5" y="23" width="7" height="14" rx="3.5" fill="#3b82f6"/><path d="M53 68h14" stroke="#38bdf8" stroke-width="3"/>
+{% elif kind == "ban-phim" %}
+  <rect x="7" y="24" width="106" height="44" rx="5" fill="#1e293b"/><path d="M16 34h88M16 44h88" stroke="#60a5fa" stroke-width="7" stroke-linecap="butt" stroke-dasharray="7 2"/><path d="M16 56h16M37 56h42M84 56h20" stroke="#93c5fd" stroke-width="7" stroke-linecap="butt"/>
+{% elif kind == "man-hinh" %}
+  <rect x="13" y="8" width="94" height="58" rx="4" fill="#0f172a"/><rect x="17" y="12" width="86" height="50" rx="1" fill="#1d4ed8"/><path d="M17 52c25-26 40 6 86-28v38H17z" fill="#38bdf8"/><path d="M60 66v13M42 81h36" stroke="#475569" stroke-width="6"/>
+{% elif kind == "may-in" %}
+  <path d="M38 32V9h44v23" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><rect x="18" y="31" width="84" height="37" rx="6" fill="#334155"/><path d="M34 54h52v27H34z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><path d="M42 63h36M42 71h24" stroke="#94a3b8" stroke-width="3"/><path d="M28 54h64" stroke="#0f172a" stroke-width="4"/><circle cx="91" cy="41" r="3" fill="#4ade80"/>
+{% elif kind == "muc-in" %}
+  <rect x="35" y="25" width="50" height="58" rx="6" fill="#1e293b"/><rect x="48" y="8" width="24" height="17" rx="3" fill="#475569"/><rect x="41" y="37" width="38" height="36" rx="3" fill="#f8fafc"/><path d="M60 42c7 9 10 13 10 18a10 10 0 0 1-20 0c0-5 3-9 10-18z" fill="#2563eb"/>
+{% else %}
+  <path d="M60 10l36 17v36L60 80 24 63V27z" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="3"/><path d="M24 27l36 17 36-17M60 44v36" stroke="#1d4ed8" stroke-width="3"/>
+{% endif %}
+</svg>

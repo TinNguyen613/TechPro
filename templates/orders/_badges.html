@@ -1,0 +1,2 @@
+<span class="rounded-full bg-blue-100 px-3 py-1 text-blue-800">{{ order.get_status_display }}</span>
+<span class="rounded-full px-3 py-1 {% if order.payment_status == 'paid' %}bg-green-100 text-green-800{% elif order.payment_status == 'failed' %}bg-red-100 text-red-800{% else %}bg-amber-100 text-amber-900{% endif %}">{{ order.get_payment_status_display }}</span>

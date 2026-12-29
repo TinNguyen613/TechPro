@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}VNPay giả lập - Techpro{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-8">
+  <p class="rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900">Trang giả lập cho bản demo, không có giao dịch thật</p>
+  <h1 class="mt-5 text-2xl font-bold text-navy">VNPay giả lập</h1>
+  <p class="mt-2 text-slate-500">Đơn hàng {{ order.code }}</p>
+  <p class="mt-4 text-3xl font-bold text-red-600">{{ order.total }}đ</p>
+  <p class="mt-6">Chọn kết quả thanh toán:</p>
+  <form method="post" class="mt-3 grid grid-cols-2 gap-3">
+    {% csrf_token %}
+    <button name="result" value="success" class="rounded-lg bg-green-700 py-3 font-semibold text-white hover:bg-green-800">Thành công</button>
+    <button name="result" value="failure" class="rounded-lg border border-red-600 py-3 font-semibold text-red-700 hover:bg-red-50">Thất bại</button>
+  </form>
+</section>
+{% endblock %}
