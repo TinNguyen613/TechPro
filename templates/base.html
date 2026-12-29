@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load photos static %}<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="utf-8">
@@ -17,7 +17,7 @@
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-800 print:bg-white">
   <header class="bg-white shadow-sm print:hidden">
     <div class="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-2 gap-y-3 px-4 py-3 sm:gap-x-8">
-      <a href="{% url 'catalog:home' %}"><img src="{% static 'catalog/brand/logo.webp' %}" alt="PCZONE" width="640" height="142" class="h-7 w-auto sm:h-11"></a>
+      <a href="{% url 'catalog:home' %}"><img {% photo_src 'catalog/brand/logo.webp' %} alt="PCZONE" width="640" height="142" class="h-7 w-auto sm:h-11"></a>
       <form action="{% url 'catalog:product_list' %}" role="search" class="order-last flex w-full sm:order-none sm:mx-auto sm:w-auto sm:max-w-2xl sm:flex-1">
         <input type="search" name="q" value="{{ query|default:'' }}" maxlength="100" aria-label="Tìm sản phẩm"
                placeholder="Tìm sản phẩm, ví dụ: ban phim"

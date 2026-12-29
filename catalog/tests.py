@@ -3,16 +3,18 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from urllib.parse import parse_qs
 
 from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
 from django.db import IntegrityError, connection, transaction
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
-from . import selectors
+from . import cloudinary, selectors
 from .models import STATIC_DIR, Brand, Category, Product, ProductVariant
 from .specs import SPEC_LABELS
+from .templatetags.photos import photo_src
 
 REQUIRED_SPECS = {
     "cpu": {"socket", "tdp_w"},
@@ -169,6 +171,62 @@ class ListProductsTests(SeededTestCase):
         Product.objects.filter(slug="logitech-g413").update(is_active=False)
         ProductVariant.objects.filter(product__slug="keychron-k2").update(is_active=False)
         self.assertEqual(self.names(query="ban phim"), [])
+
+
+@override_settings(
+    CLOUDINARY_CLOUD_NAME="demo",
+    CLOUDINARY_API_KEY="key",
+    CLOUDINARY_API_SECRET="abcd",
+    CLOUDINARY_FOLDER="PC ZONE",
+)
+class CloudinaryTests(SimpleTestCase):
+    path = "catalog/products/logitech-g413.webp"
+    url = "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto/PC%20ZONE/products/logitech-g413"
+
+    def test_signature_matches_the_example_in_the_documentation(self):
+        params = {
+            "timestamp": "1315060510",
+            "public_id": "sample_image",
+            "eager": "w_400,h_300,c_pad|w_260,h_200,c_crop",
+        }
+        self.assertEqual(
+            cloudinary.sign(params, "abcd"), "bfd09f95f331f558cbd1320e67aa8d488770583e"
+        )
+
+    def test_photo_comes_from_the_cloud_with_a_local_fallback(self):
+        html = photo_src(self.path)
+        self.assertIn(f'src="{self.url}"', html)
+        self.assertIn(f'data-local="/static/{self.path}"', html)
+        with override_settings(CLOUDINARY_CLOUD_NAME=""):
+            self.assertEqual(photo_src(self.path), f'src="/static/{self.path}"')
+
+    @patch("catalog.cloudinary.urlopen")
+    def test_upload_never_sends_the_secret(self, urlopen):
+        urlopen.return_value.__enter__.return_value = StringIO('{"secure_url": "https://x"}')
+        self.assertEqual(cloudinary.upload(self.path, b"photo"), "https://x")
+        sent = parse_qs(urlopen.call_args.kwargs["data"].decode())
+        self.assertEqual(sent["public_id"], ["PC ZONE/products/logitech-g413"])
+        self.assertEqual(sent["asset_folder"], ["PC ZONE/products"])
+        self.assertNotIn("abcd", [value for values in sent.values() for value in values])
+
+    @patch("catalog.management.commands.upload_images.upload")
+    def test_command_needs_the_keys_and_stops_when_they_are_wrong(self, upload):
+        with override_settings(CLOUDINARY_API_SECRET=""):
+            with self.assertRaisesMessage(CommandError, "CLOUDINARY_API_SECRET"):
+                call_command("upload_images")
+        upload.assert_not_called()
+        upload.side_effect = cloudinary.CloudinaryError("Invalid Signature")
+        with self.assertRaisesMessage(CommandError, "Invalid Signature"):
+            call_command("upload_images")
+        upload.assert_called_once()
+
+    @patch("catalog.management.commands.upload_images.upload")
+    def test_command_uploads_every_photo(self, upload):
+        call_command("upload_images", stdout=StringIO())
+        sent = [call.args[0] for call in upload.call_args_list]
+        self.assertIn(self.path, sent)
+        self.assertIn("catalog/brand/logo.webp", sent)
+        self.assertEqual(len(sent), len(set(sent)))
 
 
 class CatalogPageTests(SeededTestCase):

@@ -1,2 +1,2 @@
 {# Product photo when a file named after the slug exists, otherwise the category illustration. #}
-{% load static %}{% if product.image %}<img src="{% static product.image %}" alt="{{ alt }}" width="800" height="800" class="h-32 w-full object-contain mix-blend-multiply">{% else %}{% include "catalog/_art.html" with kind=product.category.slug %}{% endif %}
+{% load photos %}{% if product.image %}<img {% photo_src product.image %} alt="{{ alt }}" width="800" height="800" class="h-32 w-full object-contain mix-blend-multiply">{% else %}{% include "catalog/_art.html" with kind=product.category.slug %}{% endif %}

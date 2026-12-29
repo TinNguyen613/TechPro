@@ -98,4 +98,11 @@ USE_THOUSAND_SEPARATOR = True
 FORMAT_MODULE_PATH = "techpro.formats"
 
 STATIC_URL = "static/"
+
+# Photos come from Cloudinary once the cloud name is set; the key and secret are
+# only needed by `manage.py upload_images`.
+CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME", "")
+CLOUDINARY_API_KEY = os.environ.get("CLOUDINARY_API_KEY", "")
+CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET", "")
+CLOUDINARY_FOLDER = os.environ.get("CLOUDINARY_FOLDER", "PC ZONE")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

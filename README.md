@@ -100,6 +100,7 @@ Trong mỗi app, `services.py` chứa mọi thao tác ghi, `selectors.py` chỉ 
 **Dữ liệu và giao diện**
 - Tên hiển thị là "PCZONE"; gói mã, CSDL và container vẫn mang tên cũ `techpro` để giữ dữ liệu đang có. Giá trong dữ liệu demo chỉ để minh họa.
 - Ảnh sản phẩm nằm ở `catalog/static/catalog/products/`, đặt tên theo slug (ví dụ `logitech-g413.webp`; nhận cả `.jpg`, `.png`). Chép file vào là web tự dùng; sản phẩm chưa có ảnh hiện hình minh họa SVG theo danh mục.
+- Nối Cloudinary: điền các dòng `CLOUDINARY_...` trong `.env`, chạy `python manage.py upload_images`, rồi khởi động lại web. Thêm hoặc đổi ảnh thì chạy lại lệnh. Ảnh trong máy vẫn được giữ và tự thay thế khi mất mạng.
 - Logo, banner, ảnh danh mục và ảnh của 7 sản phẩm (Ryzen 5 5600, RTX 4090, NV2, 990 PRO, Q300L, NR200P, Dell UltraSharp) cắt từ hình thiết kế, chỉ gần giống sản phẩm thật.
 - Các ảnh còn lại lấy từ website của hãng và nhà bán lẻ, chỉ dùng cho demo và báo cáo; cần xin phép trước khi đưa web lên công khai.
 - Thẻ sản phẩm hiện phiên bản rẻ nhất còn hàng trong khoảng giá đang lọc.
